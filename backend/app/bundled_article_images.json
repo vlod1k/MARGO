@@ -1,0 +1,872 @@
+{
+  "antikythera": {
+    "title": "Антикитерский механизм",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/NAMA_Machine_d%27Anticyth%C3%A8re_1.jpg/960px-NAMA_Machine_d%27Anticyth%C3%A8re_1.jpg",
+    "image_attribution": {
+      "credit": "No machine-readable author provided. Marsyas assumed (based on copyright claims).",
+      "source": "https://commons.wikimedia.org/wiki/File:NAMA_Machine_d%27Anticyth%C3%A8re_1.jpg",
+      "license": "https://creativecommons.org/licenses/by/2.5",
+      "license_name": "CC BY 2.5"
+    }
+  },
+  "aurora": {
+    "title": "Полярное сияние",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Arkhangelsk_Aurora_borealis.jpg/960px-Arkhangelsk_Aurora_borealis.jpg",
+    "image_attribution": {
+      "credit": "Ilya Dumin",
+      "source": "https://commons.wikimedia.org/wiki/File:Arkhangelsk_Aurora_borealis.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0",
+      "license_name": "CC BY-SA 4.0"
+    }
+  },
+  "bauhaus": {
+    "title": "Баухаус",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/6329_Dessau.JPG/960px-6329_Dessau.JPG",
+    "image_attribution": {
+      "credit": "Spyrosdrakopoulos",
+      "source": "https://commons.wikimedia.org/wiki/File:6329_Dessau.JPG",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0",
+      "license_name": "CC BY-SA 4.0"
+    }
+  },
+  "mycelium": {
+    "title": "Мицелий",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Aspergillus_niger_hyphae.jpg/960px-Aspergillus_niger_hyphae.jpg",
+    "image_attribution": {
+      "credit": "Y_tambe",
+      "source": "https://commons.wikimedia.org/wiki/File:Aspergillus_niger_hyphae.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "voyager": {
+    "title": "Золотая пластинка «Вояджера»",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Voyager_disc.jpg",
+    "image_attribution": {
+      "credit": "",
+      "source": "https://commons.wikimedia.org/wiki/File:Voyager_disc.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "fibonacci": {
+    "title": "Числа Фибоначчи",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/db/34%2A21-FibonacciBlocks.png",
+    "image_attribution": {
+      "credit": "克勞棣",
+      "source": "https://commons.wikimedia.org/wiki/File:34*21-FibonacciBlocks.png",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0",
+      "license_name": "CC BY-SA 4.0"
+    }
+  },
+  "stoicism": {
+    "title": "Стоицизм",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Sanzio_01_cropped.png/960px-Sanzio_01_cropped.png",
+    "image_attribution": {
+      "credit": "Raphael",
+      "source": "https://commons.wikimedia.org/wiki/File:Sanzio_01_cropped.png",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "rosetta": {
+    "title": "Розеттский камень",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Rosetta_Stone_-_front_face_-_corrected_image.jpg/960px-Rosetta_Stone_-_front_face_-_corrected_image.jpg",
+    "image_attribution": {
+      "credit": "Awikimate",
+      "source": "https://commons.wikimedia.org/wiki/File:Rosetta_Stone_-_front_face_-_corrected_image.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0",
+      "license_name": "CC BY-SA 4.0"
+    }
+  },
+  "turing": {
+    "title": "Машина Тьюринга",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Maquina.png/960px-Maquina.png",
+    "image_attribution": {
+      "credit": "Schadel ( http://turing.izt.uam.mx )",
+      "source": "https://commons.wikimedia.org/wiki/File:Maquina.png",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "periodic": {
+    "title": "Периодическая система химических элементов",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Classificacion_periodica_deis_elements_-_2017.png/960px-Classificacion_periodica_deis_elements_-_2017.png",
+    "image_attribution": {
+      "credit": "Nicolas Eynaud",
+      "source": "https://commons.wikimedia.org/wiki/File:Classificacion_periodica_deis_elements_-_2017.png",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0",
+      "license_name": "CC BY-SA 4.0"
+    }
+  },
+  "silkroad": {
+    "title": "Великий шёлковый путь",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Caravan_Silk_Road.jpg/960px-Caravan_Silk_Road.jpg",
+    "image_attribution": {
+      "credit": "Unknown author Unknown author",
+      "source": "https://commons.wikimedia.org/wiki/File:Caravan_Silk_Road.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "haiku": {
+    "title": "Хайку",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/A_little_cuckoo_across_a_hydrangea%28Haiga%29_by_Yosa_Buson.jpg/960px-A_little_cuckoo_across_a_hydrangea%28Haiga%29_by_Yosa_Buson.jpg",
+    "image_attribution": {
+      "credit": "Yosa Buson(1716 - 1784) 与謝蕪村",
+      "source": "https://commons.wikimedia.org/wiki/File:A_little_cuckoo_across_a_hydrangea(Haiga)_by_Yosa_Buson.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "thoth": {
+    "title": "Тот",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Thoth.svg/960px-Thoth.svg.png",
+    "image_attribution": {
+      "credit": "Jeff Dahl",
+      "source": "https://commons.wikimedia.org/wiki/File:Thoth.svg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0",
+      "license_name": "CC BY-SA 4.0"
+    }
+  },
+  "vaccine": {
+    "title": "Вакцина",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/SalkatPitt.jpg",
+    "image_attribution": {
+      "credit": "The Owl.",
+      "source": "https://commons.wikimedia.org/wiki/File:SalkatPitt.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "law": {
+    "title": "Всеобщая декларация прав человека",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Eleanor_Roosevelt_UDHR.jpg/960px-Eleanor_Roosevelt_UDHR.jpg",
+    "image_attribution": {
+      "credit": "FDR Presidential Library & Museum",
+      "source": "https://commons.wikimedia.org/wiki/File:Eleanor_Roosevelt_UDHR.jpg",
+      "license": "https://creativecommons.org/licenses/by/2.0",
+      "license_name": "CC BY 2.0"
+    }
+  },
+  "curated-pompeii": {
+    "title": "Помпеи",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Pompeii_%284873744179%29.jpg/960px-Pompeii_%284873744179%29.jpg",
+    "image_attribution": {
+      "credit": "Glen Scarborough from The Central Coast, Australia",
+      "source": "https://commons.wikimedia.org/wiki/File:Pompeii_(4873744179).jpg",
+      "license": "https://creativecommons.org/licenses/by/2.0",
+      "license_name": "CC BY 2.0"
+    }
+  },
+  "curated-superconductivity": {
+    "title": "Сверхпроводимость",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Meissner_effect_p1390048.jpg/960px-Meissner_effect_p1390048.jpg",
+    "image_attribution": {
+      "credit": "Mai-Linh Doan",
+      "source": "https://commons.wikimedia.org/wiki/File:Meissner_effect_p1390048.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-photosynthesis": {
+    "title": "Фотосинтез",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Photosynthesis_ru.svg/960px-Photosynthesis_ru.svg.png",
+    "image_attribution": {
+      "credit": "Д.Ильин : translation",
+      "source": "https://commons.wikimedia.org/wiki/File:Photosynthesis_ru.svg",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "license_name": "CC0"
+    }
+  },
+  "curated-exoplanet": {
+    "title": "Экзопланета",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Hr8799_orbit_hd.gif/960px-Hr8799_orbit_hd.gif",
+    "image_attribution": {
+      "credit": "Jason Wang (Caltech)/Christian Marois (NRC Herzberg)",
+      "source": "https://commons.wikimedia.org/wiki/File:Hr8799_orbit_hd.gif",
+      "license": "https://creativecommons.org/licenses/by/4.0",
+      "license_name": "CC BY 4.0"
+    }
+  },
+  "curated-transistor": {
+    "title": "Транзистор",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/FET-Ani.gif",
+    "image_attribution": {
+      "credit": "Stefan Riepl ( Quark48 ). Quark48 at German Wikipedia",
+      "source": "https://commons.wikimedia.org/wiki/File:FET-Ani.gif",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-graphtheory": {
+    "title": "Теория графов",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Leonhard_Euler_1741-1766_by_F_B_Frey.png/960px-Leonhard_Euler_1741-1766_by_F_B_Frey.png",
+    "image_attribution": {
+      "credit": "F. B. Frey (1716-1806).",
+      "source": "https://commons.wikimedia.org/wiki/File:Leonhard_Euler_1741-1766_by_F_B_Frey.png",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-baikal": {
+    "title": "Байкал",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/%D0%9C%D1%8B%D1%81_%D0%9B%D1%83%D0%B4%D0%B0%D1%80%D1%8C%2C_17_%D0%B8%D1%8E%D0%BD%D1%8F_2013_%D0%B3%D0%BE%D0%B4%D0%B0.jpg/960px-%D0%9C%D1%8B%D1%81_%D0%9B%D1%83%D0%B4%D0%B0%D1%80%D1%8C%2C_17_%D0%B8%D1%8E%D0%BD%D1%8F_2013_%D0%B3%D0%BE%D0%B4%D0%B0.jpg",
+    "image_attribution": {
+      "credit": "Svetlana Bazykina",
+      "source": "https://commons.wikimedia.org/wiki/File:%D0%9C%D1%8B%D1%81_%D0%9B%D1%83%D0%B4%D0%B0%D1%80%D1%8C,_17_%D0%B8%D1%8E%D0%BD%D1%8F_2013_%D0%B3%D0%BE%D0%B4%D0%B0.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0",
+      "license_name": "CC BY-SA 4.0"
+    }
+  },
+  "curated-coralreef": {
+    "title": "Коралловые рифы",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Blue_Linckia_Starfish.JPG/960px-Blue_Linckia_Starfish.JPG",
+    "image_attribution": {
+      "credit": "Copyright (c) 2004 Richard Ling",
+      "source": "https://commons.wikimedia.org/wiki/File:Blue_Linckia_Starfish.JPG",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-impressionism": {
+    "title": "Импрессионизм",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Monet_-_Impression%2C_Sunrise.jpg/960px-Monet_-_Impression%2C_Sunrise.jpg",
+    "image_attribution": {
+      "credit": "Claude Monet",
+      "source": "https://commons.wikimedia.org/wiki/File:Monet_-_Impression,_Sunrise.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-borges": {
+    "title": "Борхес, Хорхе Луис",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Jorge_Luis_Borges_1951%2C_by_Grete_Stern.jpg/960px-Jorge_Luis_Borges_1951%2C_by_Grete_Stern.jpg",
+    "image_attribution": {
+      "credit": "Grete Stern",
+      "source": "https://commons.wikimedia.org/wiki/File:Jorge_Luis_Borges_1951,_by_Grete_Stern.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-jazz": {
+    "title": "Джаз",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Louis_Armstrong_restored.jpg/960px-Louis_Armstrong_restored.jpg",
+    "image_attribution": {
+      "credit": "World-Telegram staff photographer",
+      "source": "https://commons.wikimedia.org/wiki/File:Louis_Armstrong_restored.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-inflation": {
+    "title": "Инфляция",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/World_inflation_rate.png/960px-World_inflation_rate.png",
+    "image_attribution": {
+      "credit": "Justin Liu ( JJLiu112 )",
+      "source": "https://commons.wikimedia.org/wiki/File:World_inflation_rate.png",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "license_name": "CC0"
+    }
+  },
+  "curated-immunity": {
+    "title": "Иммунная система",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/SEM_Lymphocyte.jpg/960px-SEM_Lymphocyte.jpg",
+    "image_attribution": {
+      "credit": "Unknown photographer/artist (False color modifications made by myself-- DO11.10 )",
+      "source": "https://commons.wikimedia.org/wiki/File:SEM_Lymphocyte.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-gilgamesh": {
+    "title": "Эпос о Гильгамеше",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Library_of_Ashurbanipal_The_Flood_Tablet.jpg/960px-Library_of_Ashurbanipal_The_Flood_Tablet.jpg",
+    "image_attribution": {
+      "credit": "Fæ",
+      "source": "https://commons.wikimedia.org/wiki/File:Library_of_Ashurbanipal_The_Flood_Tablet.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-gutenberg": {
+    "title": "Гутенберг, Иоганн",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Johannes_Gutenberg.jpg/960px-Johannes_Gutenberg.jpg",
+    "image_attribution": {
+      "credit": "Printmaker, Larmessin, Nicolas de, (1632-1694)",
+      "source": "https://commons.wikimedia.org/wiki/File:Johannes_Gutenberg.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-doppler": {
+    "title": "Эффект Доплера",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Doppler_effect.jpg",
+    "image_attribution": {
+      "credit": "",
+      "source": "https://commons.wikimedia.org/wiki/File:Doppler_effect.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-carbon": {
+    "title": "Углерод",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Diamond-and-graphite-with-scale.jpg",
+    "image_attribution": {
+      "credit": "Rob Lavinsky, iRocks.com – CC-BY-SA-3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Diamond-and-graphite-with-scale.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-symbiosis": {
+    "title": "Симбиоз",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Common_clownfish.jpg/960px-Common_clownfish.jpg",
+    "image_attribution": {
+      "credit": "Janderk",
+      "source": "https://commons.wikimedia.org/wiki/File:Common_clownfish.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-pulsar": {
+    "title": "Пульсар",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Pulsar_schematic.svg/960px-Pulsar_schematic.svg.png",
+    "image_attribution": {
+      "credit": "User:Mysid , User:Jm smits",
+      "source": "https://commons.wikimedia.org/wiki/File:Pulsar_schematic.svg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-gps": {
+    "title": "GPS",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Global_Positioning_System_logo.svg/960px-Global_Positioning_System_logo.svg.png",
+    "image_attribution": {
+      "credit": "U.S. Space Force",
+      "source": "https://commons.wikimedia.org/wiki/File:Global_Positioning_System_logo.svg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-probability": {
+    "title": "Теория вероятностей",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Standard_deviation_diagram.svg/960px-Standard_deviation_diagram.svg.png",
+    "image_attribution": {
+      "credit": "M. W. Toews",
+      "source": "https://commons.wikimedia.org/wiki/File:Standard_deviation_diagram.svg",
+      "license": "https://creativecommons.org/licenses/by/2.5",
+      "license_name": "CC BY 2.5"
+    }
+  },
+  "curated-antarctica": {
+    "title": "Антарктида",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Antarctica_%28orthographic_projection%29.svg/960px-Antarctica_%28orthographic_projection%29.svg.png",
+    "image_attribution": {
+      "credit": "Heraldry",
+      "source": "https://commons.wikimedia.org/wiki/File:Antarctica_(orthographic_projection).svg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-mangrove": {
+    "title": "Мангры",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Mangrove_Forest_in_Barguna%2C_Bangladesh.jpg/960px-Mangrove_Forest_in_Barguna%2C_Bangladesh.jpg",
+    "image_attribution": {
+      "credit": "Saad Faruque from Bangalore, India",
+      "source": "https://commons.wikimedia.org/wiki/File:Mangrove_Forest_in_Barguna,_Bangladesh.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/2.0",
+      "license_name": "CC BY-SA 2.0"
+    }
+  },
+  "curated-ukiyoe": {
+    "title": "Укиё-э",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Red_Fuji_southern_wind_clear_morning.jpg/960px-Red_Fuji_southern_wind_clear_morning.jpg",
+    "image_attribution": {
+      "credit": "Katsushika Hokusai",
+      "source": "https://commons.wikimedia.org/wiki/File:Red_Fuji_southern_wind_clear_morning.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-signlanguage": {
+    "title": "Жестовые языки",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Debra-Russell_%26_Anna_Komarova.jpg",
+    "image_attribution": {
+      "credit": "Nadsaw",
+      "source": "https://commons.wikimedia.org/wiki/File:Debra-Russell_%26_Anna_Komarova.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-supplydemand": {
+    "title": "Спрос и предложение",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Supply-demand-equilibrium.svg/960px-Supply-demand-equilibrium.svg.png",
+    "image_attribution": {
+      "credit": "SilverStar at English Wikipedia",
+      "source": "https://commons.wikimedia.org/wiki/File:Supply-demand-equilibrium.svg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-antibiotic": {
+    "title": "Антибиотики",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Staphylococcus_aureus_%28AB_Test%29.jpg/960px-Staphylococcus_aureus_%28AB_Test%29.jpg",
+    "image_attribution": {
+      "credit": "CDC / Provider: Don Stalons",
+      "source": "https://commons.wikimedia.org/wiki/File:Staphylococcus_aureus_(AB_Test).jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-norsemyth": {
+    "title": "Скандинавская мифология",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Singing_Odin_from_Staraya_Ladoga_01.jpg",
+    "image_attribution": {
+      "credit": "Unknown author Unknown author",
+      "source": "https://commons.wikimedia.org/wiki/File:Singing_Odin_from_Staraya_Ladoga_01.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0",
+      "license_name": "CC BY-SA 4.0"
+    }
+  },
+  "curated-byzantium": {
+    "title": "Византийская империя",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Byzantine_Empire_animated.gif",
+    "image_attribution": {
+      "credit": "Original: Various – Derivative work: Roke~commonswiki",
+      "source": "https://commons.wikimedia.org/wiki/File:Byzantine_Empire_animated.gif",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-entropy": {
+    "title": "Энтропия",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Entropia.png",
+    "image_attribution": {
+      "credit": "Vzb83",
+      "source": "https://commons.wikimedia.org/wiki/File:Entropia.png",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-polymer": {
+    "title": "Полимеры",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Syndiotactic_polypropene.png",
+    "image_attribution": {
+      "credit": "No machine-readable author provided. Dubaj~commonswiki assumed (based on copyright claims).",
+      "source": "https://commons.wikimedia.org/wiki/File:Syndiotactic_polypropene.png",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-mitochondrion": {
+    "title": "Митохондрия",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Mitochondria%2C_mammalian_lung_-_TEM.jpg",
+    "image_attribution": {
+      "credit": "Louisa Howard",
+      "source": "https://commons.wikimedia.org/wiki/File:Mitochondria,_mammalian_lung_-_TEM.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-andromeda": {
+    "title": "Галактика Андромеды",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Andromeda_Galaxy_%28with_h-alpha%29.jpg/960px-Andromeda_Galaxy_%28with_h-alpha%29.jpg",
+    "image_attribution": {
+      "credit": "Adam Evans",
+      "source": "https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_(with_h-alpha).jpg",
+      "license": "https://creativecommons.org/licenses/by/2.0",
+      "license_name": "CC BY 2.0"
+    }
+  },
+  "curated-cryptography": {
+    "title": "Криптография",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Lorenz-SZ42-2.jpg/960px-Lorenz-SZ42-2.jpg",
+    "image_attribution": {
+      "credit": "",
+      "source": "https://commons.wikimedia.org/wiki/File:Lorenz-SZ42-2.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-fractals": {
+    "title": "Фрактал",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Mandel_zoom_00_mandelbrot_set.jpg/960px-Mandel_zoom_00_mandelbrot_set.jpg",
+    "image_attribution": {
+      "credit": "Created by Wolfgang Beyer with the program Ultra Fractal 3 .",
+      "source": "https://commons.wikimedia.org/wiki/File:Mandel_zoom_00_mandelbrot_set.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-himalayas": {
+    "title": "Гималаи",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Himalaya_composite.jpg/960px-Himalaya_composite.jpg",
+    "image_attribution": {
+      "credit": "NASA",
+      "source": "https://commons.wikimedia.org/wiki/File:Himalaya_composite.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-biodiversity": {
+    "title": "Биоразнообразие",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Animal_diversity_October_2007.jpg/960px-Animal_diversity_October_2007.jpg",
+    "image_attribution": {
+      "credit": "en:User:Justin",
+      "source": "https://commons.wikimedia.org/wiki/File:Animal_diversity_October_2007.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-sleep": {
+    "title": "Сон",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Sleeping_boy_%28Nikifor_Krylov%29.jpg",
+    "image_attribution": {
+      "credit": "Nikifor Krylov",
+      "source": "https://commons.wikimedia.org/wiki/File:Sleeping_boy_(Nikifor_Krylov).jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-existentialism": {
+    "title": "Экзистенциализм",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Kierkegaard-Dostoyevsky-Nietzsche-Sartre.jpg",
+    "image_attribution": {
+      "credit": "Kierkegaard.jpg : Neils Christian Kierkegaard Fyodor Mikhailovich Dostoyevsky 1876.jpg : unknown Nietzsche.later.years.jpg : Jean-Paul_Sartre_FP.JPG : unknow derivative work: Jbarta",
+      "source": "https://commons.wikimedia.org/wiki/File:Kierkegaard-Dostoyevsky-Nietzsche-Sartre.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-gothic": {
+    "title": "Готическая архитектура",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/K%C3%B6lner_Dom_-_Westfassade_2022_ohne_Ger%C3%BCst-0968.jpg/960px-K%C3%B6lner_Dom_-_Westfassade_2022_ohne_Ger%C3%BCst-0968.jpg",
+    "image_attribution": {
+      "credit": "© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons)",
+      "source": "https://commons.wikimedia.org/wiki/File:K%C3%B6lner_Dom_-_Westfassade_2022_ohne_Ger%C3%BCst-0968.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0",
+      "license_name": "CC BY-SA 4.0"
+    }
+  },
+  "curated-theremin": {
+    "title": "Терменвокс",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Lev_Termen_playing_-_cropped.jpg",
+    "image_attribution": {
+      "credit": "Bettmann, Corbis",
+      "source": "https://commons.wikimedia.org/wiki/File:Lev_Termen_playing_-_cropped.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-etymology": {
+    "title": "Этимология",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Human_Language_Families_ru.png/960px-Human_Language_Families_ru.png",
+    "image_attribution": {
+      "credit": "User:Ishwar",
+      "source": "https://commons.wikimedia.org/wiki/File:Human_Language_Families_ru.png",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-anesthesia": {
+    "title": "Анестезия",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Anesthesia_patient_simulator.jpg",
+    "image_attribution": {
+      "credit": "Duke Human Simulation and Patient Safety Center",
+      "source": "https://commons.wikimedia.org/wiki/File:Anesthesia_patient_simulator.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-quetzalcoatl": {
+    "title": "Кетцалькоатль",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Quetzalcoatl.svg/960px-Quetzalcoatl.svg.png",
+    "image_attribution": {
+      "credit": "Eddo",
+      "source": "https://commons.wikimedia.org/wiki/File:Quetzalcoatl.svg",
+      "license": "https://creativecommons.org/licenses/by/3.0",
+      "license_name": "CC BY 3.0"
+    }
+  },
+  "curated-viking": {
+    "title": "Викинги",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Trondheim_viking.jpg/960px-Trondheim_viking.jpg",
+    "image_attribution": {
+      "credit": "Janter~commonswiki",
+      "source": "https://commons.wikimedia.org/wiki/File:Trondheim_viking.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-brownian": {
+    "title": "Броуновское движение",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Translational_motion.gif",
+    "image_attribution": {
+      "credit": "A. Greg ( Greg L at English Wikipedia )",
+      "source": "https://commons.wikimedia.org/wiki/File:Translational_motion.gif",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-octopus": {
+    "title": "Осьминоги",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Octopus2.jpg/960px-Octopus2.jpg",
+    "image_attribution": {
+      "credit": "albert kok",
+      "source": "https://commons.wikimedia.org/wiki/File:Octopus2.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-steamengine": {
+    "title": "Паровая машина",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/%D0%93%D0%BE%D1%80%D0%B8%D0%B7%D0%BE%D0%BD%D1%82%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F_%D1%81%D1%82%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D1%80%D0%BD%D0%B0%D1%8F_%D0%BF%D0%B0%D1%80%D0%BE%D0%B2%D0%B0%D1%8F_%D0%BC%D0%B0%D1%88%D0%B8%D0%BD%D0%B0.JPG/960px-%D0%93%D0%BE%D1%80%D0%B8%D0%B7%D0%BE%D0%BD%D1%82%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F_%D1%81%D1%82%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D1%80%D0%BD%D0%B0%D1%8F_%D0%BF%D0%B0%D1%80%D0%BE%D0%B2%D0%B0%D1%8F_%D0%BC%D0%B0%D1%88%D0%B8%D0%BD%D0%B0.JPG",
+    "image_attribution": {
+      "credit": "Витольд Муратов",
+      "source": "https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D1%80%D0%B8%D0%B7%D0%BE%D0%BD%D1%82%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F_%D1%81%D1%82%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D1%80%D0%BD%D0%B0%D1%8F_%D0%BF%D0%B0%D1%80%D0%BE%D0%B2%D0%B0%D1%8F_%D0%BC%D0%B0%D1%88%D0%B8%D0%BD%D0%B0.JPG",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-neuralnetwork": {
+    "title": "Искусственная нейронная сеть",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Neural_network.svg/960px-Neural_network.svg.png",
+    "image_attribution": {
+      "credit": "Dake , Mysid",
+      "source": "https://commons.wikimedia.org/wiki/File:Neural_network.svg",
+      "license": "https://creativecommons.org/licenses/by/1.0",
+      "license_name": "CC BY 1.0"
+    }
+  },
+  "curated-infinity": {
+    "title": "Бесконечность",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/David_Gerstein_-_Infinity_Rally.jpg/960px-David_Gerstein_-_Infinity_Rally.jpg",
+    "image_attribution": {
+      "credit": "David Gerstein",
+      "source": "https://commons.wikimedia.org/wiki/File:David_Gerstein_-_Infinity_Rally.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-birdmigration": {
+    "title": "Перелёт птиц",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/2/25/Grus_grus_flocks.jpg",
+    "image_attribution": {
+      "credit": "Andreas Trepte",
+      "source": "https://commons.wikimedia.org/wiki/File:Grus_grus_flocks.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/2.5",
+      "license_name": "CC BY-SA 2.5"
+    }
+  },
+  "curated-plato": {
+    "title": "Платон",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Plato_Silanion_Musei_Capitolini_MC1377.jpg/960px-Plato_Silanion_Musei_Capitolini_MC1377.jpg",
+    "image_attribution": {
+      "credit": "© Marie-Lan Nguyen / Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Plato_Silanion_Musei_Capitolini_MC1377.jpg",
+      "license": "https://creativecommons.org/licenses/by/2.5",
+      "license_name": "CC BY 2.5"
+    }
+  },
+  "curated-epic": {
+    "title": "Эпос",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Inha_runonlaulajat.jpg/960px-Inha_runonlaulajat.jpg",
+    "image_attribution": {
+      "credit": "I. K. Inha",
+      "source": "https://commons.wikimedia.org/wiki/File:Inha_runonlaulajat.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-gamelan": {
+    "title": "Гамелан",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Gamelan_2012-12-07.jpg/960px-Gamelan_2012-12-07.jpg",
+    "image_attribution": {
+      "credit": "В.А. Погадаев",
+      "source": "https://commons.wikimedia.org/wiki/File:Gamelan_2012-12-07.jpg",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "license_name": "CC0"
+    }
+  },
+  "curated-linguistictypology": {
+    "title": "Лингвистическая типология",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Human_Language_Families_ru.png/960px-Human_Language_Families_ru.png",
+    "image_attribution": {
+      "credit": "User:Ishwar",
+      "source": "https://commons.wikimedia.org/wiki/File:Human_Language_Families_ru.png",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-anthropology": {
+    "title": "Антропология",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Da_Vinci_Vitruve_Luc_Viatour.jpg/960px-Da_Vinci_Vitruve_Luc_Viatour.jpg",
+    "image_attribution": {
+      "credit": "Leonardo da Vinci",
+      "source": "https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-money": {
+    "title": "Деньги",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Assorted_United_States_coins.jpg/960px-Assorted_United_States_coins.jpg",
+    "image_attribution": {
+      "credit": "Elembis",
+      "source": "https://commons.wikimedia.org/wiki/File:Assorted_United_States_coins.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-epidemiology": {
+    "title": "Эпидемиология",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/CDC_Director_enters_Ebola_treatment_unit.jpg/960px-CDC_Director_enters_Ebola_treatment_unit.jpg",
+    "image_attribution": {
+      "credit": "CDC Global",
+      "source": "https://commons.wikimedia.org/wiki/File:CDC_Director_enters_Ebola_treatment_unit.jpg",
+      "license": "https://creativecommons.org/licenses/by/2.0",
+      "license_name": "CC BY 2.0"
+    }
+  },
+  "curated-buddhism": {
+    "title": "Буддизм",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Dharma_Wheel_%282%29.svg/960px-Dharma_Wheel_%282%29.svg.png",
+    "image_attribution": {
+      "credit": "Shazz , Esteban.barahona",
+      "source": "https://commons.wikimedia.org/wiki/File:Dharma_Wheel_(2).svg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-renaissance": {
+    "title": "Возрождение",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg/960px-%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg",
+    "image_attribution": {
+      "credit": "Raphael",
+      "source": "https://commons.wikimedia.org/wiki/File:%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-relativity": {
+    "title": "Специальная теория относительности",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/World_line.svg/960px-World_line.svg.png",
+    "image_attribution": {
+      "credit": "SVG version: K. Aainsqatsi at en.wikipedia Original PNG version: Stib at en.wikipedia",
+      "source": "https://commons.wikimedia.org/wiki/File:World_line.svg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-electrolysis": {
+    "title": "Электролиз",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/39/ElectrochemCell.png",
+    "image_attribution": {
+      "credit": "Alksub at the English Wikipedia",
+      "source": "https://commons.wikimedia.org/wiki/File:ElectrochemCell.png",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-evolution": {
+    "title": "Эволюция",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Fishapod_evolution.jpg/960px-Fishapod_evolution.jpg",
+    "image_attribution": {
+      "credit": "Maija Karala",
+      "source": "https://commons.wikimedia.org/wiki/File:Fishapod_evolution.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-apollo11": {
+    "title": "Аполлон-11",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Buzz_salutes_the_U.S._Flag.jpg/960px-Buzz_salutes_the_U.S._Flag.jpg",
+    "image_attribution": {
+      "credit": "NASA / Neil A. Armstrong",
+      "source": "https://commons.wikimedia.org/wiki/File:Buzz_salutes_the_U.S._Flag.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-gametheory": {
+    "title": "Теория игр",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/John_Forbes_Nash%2C_Jr..jpg/960px-John_Forbes_Nash%2C_Jr..jpg",
+    "image_attribution": {
+      "credit": "Economicforum",
+      "source": "https://commons.wikimedia.org/wiki/File:John_Forbes_Nash,_Jr..jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0",
+      "license_name": "CC BY-SA 3.0"
+    }
+  },
+  "curated-cartography": {
+    "title": "Картография",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Part_of_Tabula_Peutingeriana.jpg",
+    "image_attribution": {
+      "credit": "Unknown author Unknown author",
+      "source": "https://commons.wikimedia.org/wiki/File:Part_of_Tabula_Peutingeriana.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-watercycle": {
+    "title": "Круговорот воды в природе",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Water_cycle_natural_Russian.jpg/960px-Water_cycle_natural_Russian.jpg",
+    "image_attribution": {
+      "credit": "Howard Perlman, John Evans, USGS",
+      "source": "https://commons.wikimedia.org/wiki/File:Water_cycle_natural_Russian.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-perception": {
+    "title": "Восприятие",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Multistability.svg/960px-Multistability.svg.png",
+    "image_attribution": {
+      "credit": "Alan De Smet at English Wikipedia",
+      "source": "https://commons.wikimedia.org/wiki/File:Multistability.svg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-dystopia": {
+    "title": "Антиутопия",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/%27When_the_Sleeper_Wakes%27_by_Henri_Lanos_12.jpg/960px-%27When_the_Sleeper_Wakes%27_by_Henri_Lanos_12.jpg",
+    "image_attribution": {
+      "credit": "Henri Lanos",
+      "source": "https://commons.wikimedia.org/wiki/File:%27When_the_Sleeper_Wakes%27_by_Henri_Lanos_12.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  },
+  "curated-blues": {
+    "title": "Блюз",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Bluesbreakers_op_Stadtfest_Emmerich.JPG/960px-Bluesbreakers_op_Stadtfest_Emmerich.JPG",
+    "image_attribution": {
+      "credit": "Sjaak Schouten",
+      "source": "https://commons.wikimedia.org/wiki/File:Bluesbreakers_op_Stadtfest_Emmerich.JPG",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0",
+      "license_name": "CC BY-SA 4.0"
+    }
+  },
+  "curated-circadian": {
+    "title": "Циркадный ритм",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Biological_clock_human-ru1.png/960px-Biological_clock_human-ru1.png",
+    "image_attribution": {
+      "credit": "Egor",
+      "source": "https://commons.wikimedia.org/wiki/File:Biological_clock_human-ru1.png",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0",
+      "license_name": "CC BY-SA 4.0"
+    }
+  },
+  "curated-prometheus": {
+    "title": "Прометей",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Heinrich_fueger_1817_prometheus_brings_fire_to_mankind.jpg/960px-Heinrich_fueger_1817_prometheus_brings_fire_to_mankind.jpg",
+    "image_attribution": {
+      "credit": "Heinrich Füger",
+      "source": "https://commons.wikimedia.org/wiki/File:Heinrich_fueger_1817_prometheus_brings_fire_to_mankind.jpg",
+      "license": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+      "license_name": "Public domain"
+    }
+  }
+}

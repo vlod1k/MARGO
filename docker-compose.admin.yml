@@ -1,0 +1,24 @@
+services:
+  admin:
+    build: ./backend
+    command: ["uvicorn", "app.admin:app", "--host", "0.0.0.0", "--port", "8001", "--no-proxy-headers", "--no-access-log"]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://margo_admin@db:5432/thoth
+      PGPASSWORD: ${MARGO_ADMIN_DB_PASSWORD:?Set MARGO_ADMIN_DB_PASSWORD in .env}
+      MARGO_ADMIN_PASSWORD: ${MARGO_ADMIN_PASSWORD:?Set MARGO_ADMIN_PASSWORD in .env}
+      MARGO_ADMIN_HEALTH_URL: http://api:8000/health
+      MARGO_CATALOG_AUTO_REFILL: ${MARGO_CATALOG_AUTO_REFILL:-true}
+      WIKIMEDIA_USER_AGENT: ${WIKIMEDIA_USER_AGENT:-}
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - scheduler_status:/var/lib/margo/scheduler:ro
+      - ${MARGO_BACKUP_DIR:-./backups}:/backups:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  scheduler_status:

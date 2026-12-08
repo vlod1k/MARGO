@@ -8,8 +8,10 @@ from app.catalog import TOPICS, seed_catalog
 from app.curated import entries
 from app.database import Base
 from app.models import Article, Interaction, User
-from app.services import get_today
+from app.services import article_json, get_today
+from ingestion.backfill_images import backfill
 from ingestion.curated import import_curated
+from ingestion.mediawiki import MediaWiki
 
 
 @pytest.fixture
@@ -132,3 +134,80 @@ def test_budget_failure_preserves_previous_batch(db):
     with pytest.raises(RuntimeError, match='budget exhausted'):
         import_curated(db, Wiki(), 'en', 21)
     assert db.scalar(select(func.count()).select_from(Article)) == 20
+
+
+def test_commons_image_metadata_belongs_to_the_selected_thumbnail(monkeypatch):
+    import httpx
+
+    requests = []
+
+    def respond(request):
+        requests.append(request.url)
+        if request.url.host == 'ru.wikipedia.org':
+            return httpx.Response(200, json={'query': {'pages': [
+                {'title': 'Аврора', 'pageimage': 'Aurora.jpg'},
+                {'title': 'Другой материал', 'pageimage': 'Other.jpg'},
+            ]}})
+        return httpx.Response(200, json={'query': {'pages': [{
+            'title': 'File:Aurora.jpg', 'imageinfo': [{
+                'thumburl': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Aurora.jpg/960px-Aurora.jpg',
+                'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Aurora.jpg',
+                'extmetadata': {
+                    'Artist': {'value': '<a href="https://example.com">A &amp; B</a>'},
+                    'LicenseShortName': {'value': 'CC BY 4.0'},
+                    'LicenseUrl': {'value': 'https://creativecommons.org/licenses/by/4.0/'},
+                },
+            }],
+        }, {'title': 'File:Other.jpg', 'missing': True}]}})
+
+    monkeypatch.setenv('WIKIMEDIA_USER_AGENT', 'MARGO test')
+    monkeypatch.setattr('ingestion.mediawiki.time.sleep', lambda _: None)
+    wiki = MediaWiki(budget=2)
+    wiki.close()
+    wiki.client = httpx.Client(transport=httpx.MockTransport(respond),
+                              base_url='https://ru.wikipedia.org')
+    try:
+        pages = wiki.articles(['Аврора', 'Другой материал'])['query']['pages']
+    finally:
+        wiki.close()
+    assert requests[0].params['pilicense'] == 'free'
+    assert requests[1].host == 'commons.wikimedia.org'
+    assert pages[0]['image_url'].endswith('960px-Aurora.jpg')
+    assert pages[0]['image_attribution'] == {
+        'credit': 'A & B',
+        'source': 'https://commons.wikimedia.org/wiki/File:Aurora.jpg',
+        'license': 'https://creativecommons.org/licenses/by/4.0/',
+        'license_name': 'CC BY 4.0',
+    }
+    assert 'image_url' not in pages[1]
+
+
+def test_seed_and_backfill_add_only_missing_images(db):
+    seed_catalog(db)
+    card = db.get(Article, 'aurora')
+    original = article_json(card)
+    assert original['attribution']['image']['credit'] == 'Ilya Dumin'
+    assert original['image_url'].startswith('https://thumb.wikimedia.org/')
+    card.summary = 'Existing summary'
+    card.image_url = 'https://example.com/previous-image.jpg'
+    new = Article(id='z-unillustrated', title='Other', summary='Preserve me',
+                  url='https://ru.wikipedia.org/wiki/Other', attribution={'notice': 'Keep'})
+    db.add(new)
+    db.commit()
+
+    class Wiki:
+        remaining = 3
+
+        def images(self, titles):
+            assert titles == ['Other']
+            return {'Other': {'image_url': original['image_url'],
+                              'image_attribution': original['attribution']['image']}}
+
+    assert backfill(db, Wiki(), 'ru', 10, after='z') == {
+        'checked': 1, 'updated': 1, 'last_id': 'z-unillustrated',
+    }
+    assert article_json(new)['attribution']['notice'] == 'Keep'
+    assert article_json(new)['image_url'] == original['image_url']
+    assert new.summary == 'Preserve me'
+    seed_catalog(db)
+    assert (card.summary, card.image_url) == ('Existing summary', 'https://example.com/previous-image.jpg')

@@ -4,7 +4,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'models.dart';
 
-// Original short descriptions bundled with the app; no server or image download.
+// Original short descriptions bundled with the app, with optional Commons covers.
 final List<Json> demoArticles =
     [
       {
@@ -20,6 +20,13 @@ final List<Json> demoArticles =
         'summary': 'Встреча солнечного ветра и магнитного поля Земли, превращающая ночное небо в полотно света.',
         'topics': {'physics': 1.0, 'nature': 0.8},
         'minutes': 8,
+        'image_url': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Arkhangelsk_Aurora_borealis.jpg/960px-Arkhangelsk_Aurora_borealis.jpg',
+        'image_attribution': {
+          'credit': 'Ilya Dumin',
+          'source': 'https://commons.wikimedia.org/wiki/File:Arkhangelsk_Aurora_borealis.jpg',
+          'license': 'https://creativecommons.org/licenses/by-sa/4.0',
+          'license_name': 'CC BY-SA 4.0',
+        },
       },
       {
         'id': 'bauhaus',
@@ -27,6 +34,13 @@ final List<Json> demoArticles =
         'summary': 'Школа, объединившая искусство, архитектуру и ремесло в поиске новой повседневной эстетики.',
         'topics': {'art': 1.0, 'history': 0.6},
         'minutes': 10,
+        'image_url': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/6329_Dessau.JPG/960px-6329_Dessau.JPG',
+        'image_attribution': {
+          'credit': 'Spyrosdrakopoulos',
+          'source': 'https://commons.wikimedia.org/wiki/File:6329_Dessau.JPG',
+          'license': 'https://creativecommons.org/licenses/by-sa/4.0',
+          'license_name': 'CC BY-SA 4.0',
+        },
       },
       {
         'id': 'mycelium',
@@ -35,8 +49,16 @@ final List<Json> demoArticles =
             'Невидимая грибная сеть под нашими ногами и её роль в жизни леса.',
         'topics': {'biology': 1.0, 'nature': 1.0},
         'minutes': 7,
+        'image_url': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Aspergillus_niger_hyphae.jpg/960px-Aspergillus_niger_hyphae.jpg',
+        'image_attribution': {
+          'credit': 'Y_tambe',
+          'source': 'https://commons.wikimedia.org/wiki/File:Aspergillus_niger_hyphae.jpg',
+          'license': 'https://creativecommons.org/licenses/by-sa/3.0',
+          'license_name': 'CC BY-SA 3.0',
+        },
       },
     ].map((entry) {
+      final imageAttribution = entry.remove('image_attribution');
       final url =
           'https://ru.wikipedia.org/wiki/${Uri.encodeComponent((entry['title'] as String).replaceAll(' ', '_'))}';
       return <String, dynamic>{
@@ -44,6 +66,7 @@ final List<Json> demoArticles =
         'language': 'ru',
         'url': url,
         'attribution': {
+          'image': ?imageAttribution,
           'source': url,
           'history': '$url?action=history',
           'notice': 'Авторское краткое описание MARGO. Демонстрационный материал. Полный текст и авторы — в Википедии.',

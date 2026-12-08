@@ -10,7 +10,12 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Analysis failed' }
     & $sdk test
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
-    & $sdk build windows --release
+    $endpointArgs = @()
+    foreach ($name in 'API_BASE_URL', 'UPDATE_MANIFEST_URL') {
+        $value = [Environment]::GetEnvironmentVariable($name)
+        if ($value) { $endpointArgs += "--dart-define=$name=$value" }
+    }
+    & $sdk build windows --release @endpointArgs
     if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
     $out = Join-Path $root 'dist'
     New-Item -ItemType Directory -Path $out -Force | Out-Null

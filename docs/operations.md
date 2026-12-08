@@ -1,6 +1,6 @@
 # Длительная работа VPS
 
-Команды выполняются в `/home/vlod1k/margo`. Во всех примерах Compose:
+Команды выполняются в `~/margo`. Во всех примерах Compose:
 
 ```sh
 docker compose -p margo -f docker-compose.yml -f docker-compose.vps.yml ...
@@ -74,6 +74,82 @@ docker compose -p margo -f docker-compose.yml -f docker-compose.vps.yml run --rm
 базу, примените нужные миграции и возобновите сервисы. Проверочный скрипт намеренно
 не умеет перезаписывать production. Для новой инстанции отдельно создайте пользователя
 и пароль из защищённого `.env`: `pg_dump` не сохраняет глобальные роли PostgreSQL.
+
+## Веб-админка
+
+Админка показывает состояние API, PostgreSQL, планировщика, его заданий и
+последней проверки восстановления. Сводка обновляется каждые 30 секунд,
+пока открыт раздел «Сервер». В разделе «База данных» можно просматривать
+пользователей, статьи, темы, подтемы, рекомендации и взаимодействия,
+искать по основным полям и листать страницы.
+
+### Локальный запуск в Windows
+
+Из корня проекта запустите админку в PowerShell. Эти команды используют
+существующий файл `backend/thoth.db` в режиме чтения и виртуальное окружение
+`backend/.venv`.
+
+```powershell
+Set-Location backend
+$env:DATABASE_URL = 'sqlite:///file:thoth.db?mode=ro&uri=true'
+$env:MARGO_ADMIN_PASSWORD = Read-Host 'Пароль админки (минимум 16 символов)' -MaskInput
+.\.venv\Scripts\python.exe -m uvicorn app.admin:app --host 127.0.0.1 --port 8001 --no-access-log
+```
+
+Откройте [админку](http://127.0.0.1:8001/) и войдите как `admin` с заданным
+паролем. Для проверки API отдельно запустите локальный бэкенд на порту 8000.
+
+### Запуск на VPS
+
+На уже запущенном VPS добавьте в серверный `.env` два разных случайных пароля
+`MARGO_ADMIN_PASSWORD` и `MARGO_ADMIN_DB_PASSWORD`. Для каждого можно использовать
+`openssl rand -hex 24`. Первый пароль нужен для входа в браузере, второй — для
+отдельной роли PostgreSQL.
+
+После применения миграций откройте консоль PostgreSQL:
+
+```sh
+docker compose -p margo -f docker-compose.yml -f docker-compose.vps.yml exec db psql -U thoth -d thoth
+```
+
+Один раз создайте роль и выдайте права чтения. По запросу `\password` введите
+значение `MARGO_ADMIN_DB_PASSWORD`.
+
+```sql
+CREATE ROLE margo_admin LOGIN;
+\password margo_admin
+ALTER ROLE margo_admin SET default_transaction_read_only = on;
+GRANT CONNECT ON DATABASE thoth TO margo_admin;
+GRANT USAGE ON SCHEMA public TO margo_admin;
+GRANT SELECT (id, email, name, language, timezone, reminder, notifications, onboarded, interests, created_at)
+ON users TO margo_admin;
+GRANT SELECT (id, wikipedia_page_id, language, title, summary, url, classification_status,
+              classification_version, available, minutes, topics, categories)
+ON articles TO margo_admin;
+GRANT SELECT (slug, name) ON topics TO margo_admin;
+GRANT SELECT (slug, topic_id, name, seed_categories) ON subtopics TO margo_admin;
+GRANT SELECT (id, user_id, article_id, recommendation_date, score, mode, explanation, notification_sent_at)
+ON daily_recommendations TO margo_admin;
+GRANT SELECT (user_id, article_id, feedback, saved, read_at, version)
+ON interactions TO margo_admin;
+\q
+```
+
+Запустите дополнительный сервис в том же проекте Compose:
+
+```sh
+docker compose -p margo -f docker-compose.yml -f docker-compose.vps.yml -f docker-compose.admin.yml up -d --build admin
+```
+
+С рабочего компьютера откройте SSH-туннель и оставьте его запущенным:
+
+```sh
+ssh -N -L 127.0.0.1:8001:127.0.0.1:8001 user@your-vps
+```
+
+Откройте [админку](http://127.0.0.1:8001). В окне входа введите имя
+`admin` и пароль `MARGO_ADMIN_PASSWORD`. Порт доступен на loopback VPS,
+а соединение с рабочего компьютера проходит через SSH.
 
 ## Границы текущей настройки
 

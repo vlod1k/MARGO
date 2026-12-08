@@ -6,6 +6,7 @@ import os
 from datetime import datetime, timezone
 from sqlalchemy import select
 from app.article_identity import find_article
+from app.article_images import apply_article_image
 from app.database import SessionLocal
 from app.inventory import inventory
 from app.models import Article, User
@@ -76,14 +77,16 @@ def expand(db, wiki, language, limit=20, rotation=0):
                     db.commit()
                 continue
             url = page['fullurl']
-            db.add(Article(id=f"{language}-{page['pageid']}", wikipedia_page_id=page['pageid'],
+            article = Article(id=f"{language}-{page['pageid']}", wikipedia_page_id=page['pageid'],
                 language=language, title=page['title'], summary=page['extract'].strip(), url=url,
                 topics={topic: 1.0}, categories=[category['title']], classification_status='classified',
                 classification_version='category-direct-v1', attribution={
                     'source': url, 'history': url + '?action=history',
                     'license': 'https://creativecommons.org/licenses/by-sa/4.0/',
                     'notice': 'Краткое описание из Википедии, CC BY-SA 4.0. Авторы — в истории изменений. Тема определена по прямому вхождению в категорию.',
-                }))
+                })
+            apply_article_image(article, page)
+            db.add(article)
             db.commit()
             result['created'] += 1
             added += 1

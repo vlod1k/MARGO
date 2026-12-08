@@ -138,7 +138,7 @@ void main() {
     final server = Server();
     repo.dio.httpClientAdapter = server;
     expect((await repo.initialize()).signedIn, false);
-    expect(repo.dio.options.baseUrl, 'https://margo-test.duckdns.org');
+    expect(repo.dio.options.baseUrl, 'https://margo.invalid');
     expect(repo.dio.options.headers.containsKey('Authorization'), false);
     expect(await repo.secure.read(key: 'thoth_token'), isNull);
     expect(await local.pending(), isEmpty);

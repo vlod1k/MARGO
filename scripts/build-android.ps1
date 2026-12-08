@@ -30,7 +30,12 @@ try {
     }
     & $sdk pub get
     if ($LASTEXITCODE -ne 0) { throw 'pub get failed' }
-    & $sdk build apk "--$Mode" --no-pub
+    $endpointArgs = @()
+    foreach ($name in 'API_BASE_URL', 'UPDATE_MANIFEST_URL') {
+        $value = [Environment]::GetEnvironmentVariable($name)
+        if ($value) { $endpointArgs += "--dart-define=$name=$value" }
+    }
+    & $sdk build apk "--$Mode" --no-pub @endpointArgs
     if ($LASTEXITCODE -ne 0) { throw 'APK build failed. Check Android SDK and accepted licenses.' }
     if ($Mode -eq 'release') {
         & (Join-Path $PSScriptRoot 'verify-android-release.ps1') -Apk "build/app/outputs/flutter-apk/app-release.apk" -PreviousApk $PreviousApk -AllowLegacyDebugCertificate:$AllowLegacyDebugCertificate

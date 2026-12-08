@@ -2,6 +2,7 @@
 import argparse
 from sqlalchemy import select
 from app.article_identity import find_article
+from app.article_images import apply_article_image
 from app.database import SessionLocal
 from app.models import Article, Subtopic, WikiCategory, CategoryMapping, CategoryEdge
 from classification.engine import walk, classify, VERSION
@@ -62,7 +63,9 @@ def run(limit,budget,language):
                     categories=[c['title'] for c in page.get('categories',[])]
                     weights=classify(categories,mappings) if page['categories_complete'] else {}
                     url=page['fullurl']
-                    db.add(Article(id=f"{language}-{page['pageid']}",wikipedia_page_id=page['pageid'],language=language,title=page['title'],summary=page['extract'],url=url,topics=weights,categories=categories,classification_status='classified' if weights else 'unclassified',classification_version=VERSION,attribution={'source':url,'history':url+'?action=history','license':'https://creativecommons.org/licenses/by-sa/4.0/','notice':'Краткое описание из Википедии, CC BY-SA 4.0. Авторы — в истории изменений. Изображения не кэшируются.'}))
+                    article = Article(id=f"{language}-{page['pageid']}",wikipedia_page_id=page['pageid'],language=language,title=page['title'],summary=page['extract'],url=url,topics=weights,categories=categories,classification_status='classified' if weights else 'unclassified',classification_version=VERSION,attribution={'source':url,'history':url+'?action=history','license':'https://creativecommons.org/licenses/by-sa/4.0/','notice':'Краткое описание из Википедии, CC BY-SA 4.0. Авторы — в истории изменений.'})
+                    apply_article_image(article, page)
+                    db.add(article)
                     db.commit();imported+=1
                     if imported>=limit:return imported
             return imported

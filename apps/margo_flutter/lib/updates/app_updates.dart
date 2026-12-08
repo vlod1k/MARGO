@@ -103,7 +103,7 @@ class AppUpdates extends ChangeNotifier {
              const String.fromEnvironment(
                'UPDATE_MANIFEST_URL',
                defaultValue:
-                   'https://margo-test.duckdns.org/updates/latest.json',
+                   'https://margo.invalid/updates/latest.json',
              ),
            ),
        packageInfo = packageInfo ?? PackageInfo.fromPlatform,

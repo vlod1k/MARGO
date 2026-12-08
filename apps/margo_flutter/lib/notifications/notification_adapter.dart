@@ -89,12 +89,10 @@ class NotificationAdapter {
       profile['id'],
       zone,
       reminder,
-      now.year,
-      now.month,
-      now.day,
+      if (_isWindows) ...[now.year, now.month, now.day],
     ]);
-    // The session refreshes frequently. Rebuild only after a day or preference
-    // change; a new process always reinstalls the OS schedule, including upgrades.
+    // Android repeats on its own. Replacing the alarm after midnight could
+    // cancel a delayed reminder. Windows needs to renew its rolling schedule.
     if (_scheduledKey == key) return;
     final time = reminder.split(':').map(int.parse).toList();
     tz.TZDateTime atDay(int offset) => tz.TZDateTime(

@@ -1,12 +1,13 @@
-import 'dart:typed_data';
-
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:margo/app/app.dart';
+import 'package:margo/app/widgets.dart';
 import 'package:margo/data/local_database.dart';
 import 'package:margo/data/models.dart';
 import 'package:margo/data/demo_catalog.dart';
@@ -190,6 +191,47 @@ void main() {
     await local.db.close();
   });
   testWidgets(
+    'Linux login opens demo through keyboard traversal without coordinates',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      tester.view.physicalSize = const Size(1280, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        debugDefaultTargetPlatformOverride = null;
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final repository = MargoRepository(LocalDatabase(WidgetDatabase()));
+      appRouter.go('/');
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            repositoryProvider.overrideWith((ref) async => repository),
+            sessionProvider.overrideWith(() => ReadyController(repository)),
+          ],
+          child: const MargoApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (var attempt = 0; attempt < 30; attempt++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyEvent(LogicalKeyboardKey.space);
+        await tester.pumpAndSettle();
+        if (find
+            .textContaining('Деморежим · Без аккаунта')
+            .evaluate()
+            .isNotEmpty) {
+          break;
+        }
+      }
+      expect(find.textContaining('Деморежим · Без аккаунта'), findsOneWidget);
+      expect(find.text('Антикитерский механизм'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    },
+  );
+  testWidgets(
     'mobile login can open demo without credentials and reach the library',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -213,10 +255,33 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Антикитерский механизм'), findsOneWidget);
       expect(find.textContaining('Деморежим · Без аккаунта'), findsOneWidget);
+      final spotlight = find.descendant(
+        of: find.byType(EditorialDock),
+        matching: find.byType(AnimatedPositioned),
+      );
+      final start = tester.getTopLeft(spotlight).dx;
       await tester.tap(find.text('Библиотека'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+      final during = tester.getTopLeft(spotlight).dx;
       await tester.pumpAndSettle();
-      expect(find.text('Моя библиотека.'), findsOneWidget);
+      final end = tester.getTopLeft(spotlight).dx;
+      expect(during, greaterThan(start));
+      expect(during, lessThan(end));
+      expect(find.text('Архив'), findsOneWidget);
       expect(find.text('Полярное сияние'), findsOneWidget);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pump();
+      await tester.tap(find.text('Хроника'));
+      await tester.pump();
+      final immediate = tester.getTopLeft(spotlight).dx;
+      await tester.pumpAndSettle();
+      expect(immediate, greaterThan(end));
+      expect(immediate, tester.getTopLeft(spotlight).dx);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },

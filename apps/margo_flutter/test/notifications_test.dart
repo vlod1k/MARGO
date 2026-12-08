@@ -105,6 +105,18 @@ void main() {
     expect(plugin.pending.single.payload, NotificationAdapter.dailyPayload);
   });
 
+  test('Android refresh preserves a delayed daily reminder', () async {
+    await adapter.update(account());
+    final scheduled = plugin.pending.single;
+
+    // On the next day, Android can still be waiting to deliver the 09:00 alarm.
+    now = DateTime.utc(2026, 11, 19, 6, 5);
+    await adapter.update(account());
+
+    expect(plugin.cancellations, 1);
+    expect(plugin.pending.single, same(scheduled));
+  });
+
   test(
     'opening after reminder time schedules tomorrow without a catch-up',
     () async {

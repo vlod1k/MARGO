@@ -1,8 +1,13 @@
+import json
+from pathlib import Path
 from urllib.parse import quote
 from sqlalchemy import select
 from .article_identity import find_article
+from .article_images import apply_article_image
 from .models import Article, Topic, Subtopic
 from .curated import entries
+
+BUNDLED_IMAGES = json.loads(Path(__file__).with_name('bundled_article_images.json').read_text(encoding='utf-8'))
 
 TOPICS = dict(zip(
     ['history','physics','chemistry','biology','space','technology','programming','mathematics','geography','nature','psychology','philosophy','art','literature','music','languages','society','economics','medicine','mythology'],
@@ -44,4 +49,9 @@ def seed_catalog(db):
         existing=find_article(db,'ru',article_id=entry['id'],titles=(entry['title'],),urls=(url,))
         if not existing and entry['id'] not in imported_entries:
             db.add(Article(**entry,language='ru',url=url,classification_status='classified',classification_version='curated-v1',attribution={'source':url,'history':url+'?action=history','notice':'Авторское краткое описание MARGO. Тематика подобрана редакционно. Полный текст и сведения об авторах — в Википедии.'}))
+    db.flush()
+    for article in db.scalars(select(Article).where(Article.language == 'ru', Article.image_url.is_(None))):
+        image = BUNDLED_IMAGES.get(article.id)
+        if image and image['title'] == article.title:
+            apply_article_image(article, image)
     db.commit()

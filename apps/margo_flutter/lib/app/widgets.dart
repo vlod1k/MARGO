@@ -1,8 +1,159 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import 'theme.dart';
+
+class EditorialDock extends StatelessWidget {
+  const EditorialDock({
+    super.key,
+    required this.labels,
+    required this.icons,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<String> labels;
+  final List<IconData> icons;
+  final int selected;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final compact = MediaQuery.sizeOf(context).height <= 520;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 300);
+    final active = dark ? const Color(0xffffe4a1) : const Color(0xff644915);
+    final inactive = dark ? const Color(0xffcad7d5) : const Color(0xff38524a);
+    final radius = BorderRadius.circular(100);
+    return SafeArea(
+      minimum: const EdgeInsets.fromLTRB(12, 5, 12, 10),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Material(
+            color: dark ? const Color(0xff26333a) : const Color(0xffe2ebe1),
+            shape: RoundedRectangleBorder(
+              borderRadius: radius,
+              side: BorderSide(
+                color: dark ? const Color(0xff5f7679) : const Color(0xff7f968a),
+              ),
+            ),
+            elevation: 2,
+            shadowColor: dark
+                ? const Color(0x470b1817)
+                : const Color(0x28253d30),
+            clipBehavior: Clip.antiAlias,
+            child: LayoutBuilder(
+              builder: (context, size) {
+                final itemWidth = size.maxWidth / labels.length;
+                return Stack(
+                  children: [
+                    AnimatedPositioned(
+                      duration: duration,
+                      curve: const Cubic(.2, .75, .33, 1),
+                      left: selected * itemWidth,
+                      width: itemWidth,
+                      top: 0,
+                      bottom: 0,
+                      child: IgnorePointer(
+                        child: CustomPaint(painter: _DockLight(dark)),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        for (var i = 0; i < labels.length; i++)
+                          Expanded(
+                            child: Semantics(
+                              selected: i == selected,
+                              child: InkWell(
+                                onTap: () => onSelect(i),
+                                splashFactory: duration == Duration.zero
+                                    ? NoSplash.splashFactory
+                                    : null,
+                                hoverColor: dark
+                                    ? const Color(0x18eaf7ec)
+                                    : const Color(0xffcfdcd0),
+                                focusColor: active.withValues(alpha: .18),
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: compact ? 48 : 64,
+                                  ),
+                                  child: Padding(
+                                    padding: EdgeInsets.fromLTRB(
+                                      2,
+                                      compact ? 7 : 12,
+                                      2,
+                                      5,
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          icons[i],
+                                          size: compact ? 15 : 19,
+                                          color: i == selected
+                                              ? active
+                                              : inactive,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          labels[i],
+                                          textAlign: TextAlign.center,
+                                          style: theme.textTheme.labelSmall
+                                              ?.copyWith(
+                                                fontSize: 11.5,
+                                                letterSpacing: 0,
+                                                color: i == selected
+                                                    ? active
+                                                    : inactive,
+                                                fontWeight: i == selected
+                                                    ? FontWeight.w800
+                                                    : FontWeight.w600,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DockLight extends CustomPainter {
+  const _DockLight(this.dark);
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(6, 5, size.width - 12, size.height - 10),
+        Radius.circular((size.height - 10) / 2),
+      ),
+      Paint()..color = dark ? const Color(0x24ffe8aa) : const Color(0x2edca944),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_DockLight oldDelegate) => oldDelegate.dark != dark;
+}
 
 class Brand extends StatelessWidget {
   final bool compact, inverse;
@@ -57,7 +208,7 @@ class CrownPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 45, size.height / 55);
     final p = Paint()
-      ..color = gold
+      ..color = brandGold
       ..style = PaintingStyle.stroke
       ..strokeJoin = StrokeJoin.round
       ..strokeWidth = 1.6;
@@ -80,124 +231,59 @@ class CrownPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class MechanismArt extends StatelessWidget {
-  final double height;
-  const MechanismArt({super.key, this.height = 350});
+class MechanismPhoto extends StatelessWidget {
+  const MechanismPhoto({super.key});
+
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'Стилизованная иллюстрация древнего астрономического механизма',
-    child: Container(
-      width: double.infinity,
-      height: height,
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          colors: [
-            Color.alphaBlend(
-              Theme.of(context).colorScheme.primary.withValues(alpha: .24),
-              ink,
-            ),
-            ink,
-          ],
-          radius: .9,
-        ),
-      ),
-      child: const CustomPaint(painter: MechanismPainter()),
+  Widget build(BuildContext context) => Image.asset(
+    'assets/articles/antikythera-fragments.jpg',
+    width: double.infinity,
+    fit: BoxFit.contain,
+    semanticLabel:
+        'Три бронзовых фрагмента антикитерского механизма в музейной витрине',
+    frameBuilder: (context, child, frame, sync) => AnimatedOpacity(
+      opacity: frame == null ? 0 : 1,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+      child: frame == null ? const FigurePlaceholder() : child,
     ),
+    errorBuilder: (context, error, stack) =>
+        const FigurePlaceholder(label: 'Изображение недоступно'),
   );
 }
 
-class MechanismPainter extends CustomPainter {
-  const MechanismPainter();
+/// Quiet state for a figure that is still decoding or failed to load.
+class FigurePlaceholder extends StatelessWidget {
+  const FigurePlaceholder({super.key, this.label});
+
+  final String? label;
+
   @override
-  void paint(Canvas canvas, Size size) {
-    canvas.translate(size.width / 2, size.height / 2 + 10);
-    final radius = math.min(size.width, size.height) * .32;
-    final orbit = Paint()
-      ..color = ivory.withValues(alpha: .2)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    for (final scale in [1.3, 1.4]) {
-      canvas.drawCircle(Offset.zero, radius * scale, orbit);
-    }
-    canvas.rotate(-.27);
-    final outline = Path();
-    for (var i = 0; i < 8; i++) {
-      final a = i * math.pi / 4;
-      final x = radius * 1.12 * math.cos(a), y = radius * 1.12 * math.sin(a);
-      if (i == 0) {
-        outline.moveTo(x, y);
-      } else {
-        outline.lineTo(x, y);
-      }
-    }
-    outline.close();
-    canvas.drawShadow(outline, Colors.black54, 18, true);
-    canvas.drawPath(outline, Paint()..color = const Color(0xff65705a));
-    canvas.drawPath(
-      outline,
-      Paint()
-        ..color = const Color(0xffb2a16b)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 8,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return ColoredBox(
+      color: dark ? const Color(0xff2b4248) : const Color(0xffd4e1d9),
+      child: label == null
+          ? const SizedBox.shrink()
+          : Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  label!,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: dark
+                        ? const Color(0xffcad7d5)
+                        : const Color(0xff33514a),
+                  ),
+                ),
+              ),
+            ),
     );
-    void gear(Offset center, double r) {
-      canvas.drawCircle(
-        center,
-        r,
-        Paint()
-          ..shader = const LinearGradient(
-            colors: [Color(0xffc3b17c), Color(0xff757956)],
-          ).createShader(Rect.fromCircle(center: center, radius: r)),
-      );
-      for (final scale in [1.0, .92, .78, .57]) {
-        canvas.drawCircle(
-          center,
-          r * scale,
-          Paint()
-            ..color = const Color(0xffe6d69e).withValues(alpha: .6)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5,
-        );
-      }
-      for (var i = 0; i < 64; i++) {
-        final a = i * math.pi / 32;
-        canvas.drawLine(
-          center + Offset(math.cos(a) * r * .85, math.sin(a) * r * .85),
-          center + Offset(math.cos(a) * r * .95, math.sin(a) * r * .95),
-          Paint()
-            ..color = sand.withValues(alpha: .5)
-            ..strokeWidth = 2,
-        );
-      }
-      for (var i = 0; i < 6; i++) {
-        final a = i * math.pi / 3;
-        canvas.drawLine(
-          center,
-          center + Offset(math.cos(a) * r * .78, math.sin(a) * r * .78),
-          Paint()
-            ..color = const Color(0xff667154)
-            ..strokeWidth = r * .08,
-        );
-      }
-      canvas.drawCircle(
-        center,
-        r * .23,
-        Paint()..color = const Color(0xffb3a36f),
-      );
-      canvas.drawCircle(
-        center,
-        r * .1,
-        Paint()..color = const Color(0xff7c815b),
-      );
-    }
-
-    gear(Offset.zero, radius * .9);
-    gear(Offset(radius * .67, radius * .5), radius * .34);
-    gear(Offset(-radius * .65, -radius * .5), radius * .29);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class PageHeading extends StatelessWidget {

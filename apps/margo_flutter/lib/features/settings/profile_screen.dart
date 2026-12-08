@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/widgets.dart';
 import '../../app/theme.dart';
 import '../../data/models.dart';
 import '../../data/repository.dart';
@@ -252,20 +251,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(sessionProvider).asData!.value;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Form(
       key: form,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PageHeading(
-            eyebrow: widget.onboarding
-                ? 'ОТПРАВНАЯ ТОЧКА'
-                : 'ВАШ СОБСТВЕННЫЙ МАРШРУТ',
-            title: widget.onboarding ? 'Что вам любопытно?' : 'Ваш профиль.',
-            description: widget.onboarding
-                ? 'Выберите интересы. Мы оставим место и для неожиданных открытий.'
-                : 'Пусть открытия вписываются в ваш ритм жизни.',
+          Text(
+            widget.onboarding ? 'Мои интересы' : 'Профиль',
+            style: Theme.of(context).textTheme.headlineLarge,
           ),
+          const SizedBox(height: 10),
+          Text(
+            data.isDemo ? 'Демопрофиль' : data.profile!['name'] as String,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          const Divider(height: 28),
           if (data.snapshot['catalog'] case final Map catalog) ...[
             Card(
               child: Padding(
@@ -304,9 +305,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     'Выбранные направления — отправная точка, а не границы.',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                    style: TextStyle(fontSize: 12, color: muted),
                   ),
                   const SizedBox(height: 23),
                   Wrap(
@@ -329,7 +330,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   const SizedBox(height: 18),
                   Text(
                     'Выбрано ${interests.length} из 20 · Невыбранные темы тоже могут появляться',
-                    style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    style: TextStyle(fontSize: 11, color: muted),
                   ),
                 ],
               ),
@@ -369,11 +370,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ? null
                         : (v) => setState(() => language = v!),
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 10),
                     child: Text(
                       'Статьи доступны на языках, для которых сервер наполнил каталог.',
-                      style: TextStyle(fontSize: 11, color: Colors.grey),
+                      style: TextStyle(fontSize: 11, color: muted),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -440,11 +441,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     data.isDemo
                         ? 'В деморежиме доступны встроенные карточки на русском языке. Серверные рекомендации и уведомления не используются.'
                         : 'Напоминаем каждый день, даже если приложение закрыто и статья ещё не загружена. На Windows расписание действует на 30 дней вперёд и продлевается при открытии приложения. Нажатие открывает «Сегодня»; для загрузки новой статьи нужен интернет. Доставка зависит от настроек уведомлений и энергосбережения ОС; точное время не гарантируется. Изменения вступают в силу после сохранения профиля.',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey,
-                      height: 1.8,
-                    ),
+                    style: TextStyle(fontSize: 11, color: muted, height: 1.8),
                   ),
                   if (error != null)
                     Padding(
@@ -478,11 +475,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ),
                   if (!data.online && !data.isDemo)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 15),
                       child: Text(
                         'Для изменения профиля требуется связь с сервером. Оценки и сохранения доступны офлайн.',
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
+                        style: TextStyle(fontSize: 11, color: muted),
                       ),
                     ),
                 ],
@@ -525,9 +522,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     const SizedBox(height: 20),
                     const FontSettings(),
                     const SizedBox(height: 20),
-                    const Text(
+                    Text(
                       'Горячие клавиши Windows: Ctrl+1…4 — разделы, Ctrl+S — сохранить статью дня, Ctrl+R — синхронизация.',
-                      style: TextStyle(color: Colors.grey, fontSize: 11),
+                      style: TextStyle(color: muted, fontSize: 11),
                     ),
                   ],
                 ),
@@ -546,9 +543,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 12),
-                    const Text(
+                    Text(
                       'Без AI и скрытых данных. Ни «Уже знаю», ни «Слишком сложно» не понижают интерес к теме.',
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                      style: TextStyle(fontSize: 12, color: muted),
                     ),
                     const SizedBox(height: 14),
                     ...interests.map(
@@ -564,7 +561,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ),
                             Text(
                               '${(((data.profile!['weights'] as Map)[t] as num? ?? .2) * 100).round()}%',
-                              style: const TextStyle(color: gold),
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.tertiary,
+                              ),
                             ),
                           ],
                         ),
@@ -591,7 +590,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       data.isDemo
                           ? 'Без аккаунта · данные только на устройстве\nДемоданные не отправляются при последующем входе.'
                           : 'Аккаунт: ${data.profile!['email']}\nОжидают отправки: ${data.pending}',
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                      style: TextStyle(fontSize: 12, color: muted),
                     ),
                     const SizedBox(height: 20),
                     Wrap(

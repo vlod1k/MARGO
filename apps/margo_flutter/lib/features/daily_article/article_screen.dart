@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:go_router/go_router.dart';
@@ -9,8 +10,80 @@ import '../../app/widgets.dart';
 import '../../data/models.dart';
 import '../../sync/controller.dart';
 
+bool _isSaturn(Json? article) => (article?['title'] as String? ?? '')
+    .toLowerCase()
+    .contains(RegExp(r'сатурн|saturn'));
+
+bool hasArticleIllustration(Json? article) =>
+    article?['id'] == 'antikythera' ||
+    _isSaturn(article) ||
+    _commonsThumbnail(article) != null;
+
+String? _commonsThumbnail(Json? article) {
+  final url = article?['image_url'];
+  if (url is! String) return null;
+  final uri = Uri.tryParse(url);
+  if (uri == null ||
+      uri.scheme != 'https' ||
+      !const {
+        'upload.wikimedia.org',
+        'thumb.wikimedia.org',
+      }.contains(uri.host) ||
+      !uri.path.startsWith('/wikipedia/commons/')) {
+    return null;
+  }
+  return url;
+}
+
+Future<void> openArticleReader(BuildContext context, Json article) {
+  return showDialog<void>(
+    context: context,
+    barrierColor: const Color(0xb5101b20),
+    builder: (context) => Dialog(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(8)),
+      ),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: editionReadingWidth),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text('${article['minutes']} мин чтения · Википедия'),
+                  ),
+                  IconButton(
+                    tooltip: 'Закрыть статью',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Flexible(
+              child: SelectionArea(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: ArticleView(article: article),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class TodayScreen extends ConsumerWidget {
-  const TodayScreen({super.key});
+  const TodayScreen({super.key, this.tools});
+
+  final Widget? tools;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(sessionProvider).asData!.value;
@@ -21,39 +94,33 @@ class TodayScreen extends ConsumerWidget {
       final language = empty?['language'] == 'en' ? 'английском' : 'русском';
       final inventory = empty?['inventory'] as Map?;
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PageHeading(
-            eyebrow: 'ОДИН ДЕНЬ. ОДНО ОТКРЫТИЕ.',
-            title: 'Ваш мир становится больше.',
-            description: exhausted
-                ? 'Новых статей на $language языке пока нет.'
-                : 'Новая статья появится после подключения к серверу.',
-          ),
+          _EditionMasthead(label: 'Статья дня', tools: tools),
+          const SizedBox(height: 20),
           Card(
+            shape: editionControlShape.copyWith(
+              side: BorderSide(color: Theme.of(context).dividerColor),
+            ),
             child: Padding(
               padding: EdgeInsets.all(
                 MediaQuery.sizeOf(context).width < 600 ? 22 : 36,
               ),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.auto_stories_outlined,
-                    size: 40,
-                    color: gold,
-                  ),
-                  const SizedBox(height: 20),
                   Text(
                     exhausted
                         ? (empty['code'] == 'catalog_empty'
                               ? 'Каталог ещё наполняется'
                               : 'Вы просмотрели все доступные статьи')
                         : 'Загрузите первую статью',
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 12),
                   Text(
                     exhausted
-                        ? 'Повторов не будет. Проверьте обновления позже или вернитесь к сохранённым материалам в библиотеке.'
+                        ? 'Новых статей на $language языке пока нет. Проверьте обновления позже или откройте сохранённые материалы.'
                         : 'Подключитесь к серверу и синхронизируйте приложение. Ранее загруженные карточки доступны в библиотеке.',
                   ),
                   if (inventory != null) ...[
@@ -65,6 +132,7 @@ class TodayScreen extends ConsumerWidget {
                   ],
                   const SizedBox(height: 20),
                   FilledButton(
+                    style: FilledButton.styleFrom(shape: editionControlShape),
                     onPressed: () =>
                         ref.read(sessionProvider.notifier).refresh(),
                     child: const Text('Проверить статью дня'),
@@ -92,12 +160,46 @@ class TodayScreen extends ConsumerWidget {
     final actual =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
     final stale = today['date'] != actual;
-    return ArticleView(
-      article: today['article'] as Json,
-      explanation: today['explanation'] as String,
-      date: today['date'] as String,
-      stale: stale,
-      discovery: today['mode'] == 'discovery',
+    final readDays = <String>{
+      for (final interaction in data.interactions)
+        if (DateTime.tryParse(interaction['read_at'] as String? ?? '')
+            case final DateTime timestamp)
+          DateFormat('yyyy-MM-dd')
+              .format(tz.TZDateTime.from(timestamp, location)),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ArticleView(
+          article: today['article'] as Json,
+          explanation: today['explanation'] as String,
+          date: today['date'] as String,
+          stale: stale,
+          discovery: today['mode'] == 'discovery',
+          tools: tools,
+        ),
+        const Divider(height: 34),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              readDays.isEmpty
+                  ? 'Первое открытие ещё впереди'
+                  : 'Дней чтения: ${readDays.length}',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            TextButton.icon(
+              onPressed: () => context.go('/statistics'),
+              icon: const Icon(Icons.arrow_forward, size: 16),
+              label: const Text('В хронику'),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -118,9 +220,6 @@ class ArticleScreen extends ConsumerWidget {
 }
 
 class ArticleView extends ConsumerWidget {
-  final Json article;
-  final String? explanation, date;
-  final bool stale, discovery;
   const ArticleView({
     super.key,
     required this.article,
@@ -128,259 +227,667 @@ class ArticleView extends ConsumerWidget {
     this.date,
     this.stale = false,
     this.discovery = false,
+    this.tools,
   });
+
+  final Json article;
+  final String? explanation, date;
+  final bool stale, discovery;
+  final Widget? tools;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(sessionProvider).asData!.value;
-    final interaction = data.interaction(article['id'] as String);
-    final saved = interaction['saved'] == true;
-    final controller = ref.read(sessionProvider.notifier);
-    Future<void> act(String field, dynamic value) =>
-        controller.act(article['id'] as String, field, value);
+    final data = ref.watch(sessionProvider).requireValue;
+    final id = article['id'] as String;
+    final interaction = data.interaction(id);
+    Future<void> act(String field, dynamic value) => runUi(
+      context,
+      () => ref.read(sessionProvider.notifier).act(id, field, value),
+    );
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: colors.onSurfaceVariant,
     );
     final parsedDate = DateTime.tryParse(date ?? '');
-    final readingTime = '~ ${article['minutes']} мин';
+    final locale = Localizations.localeOf(context).toString();
     final dateLabel = parsedDate == null
         ? date
-        : MaterialLocalizations.of(context).formatShortDate(parsedDate);
-    final topics = (article['topics'] as Map).keys;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (date != null) ...[
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+        : date == null || parsedDate.year != DateTime.now().year
+        ? DateFormat.yMMMMd(locale).format(parsedDate)
+        : DateFormat.MMMMd(locale).format(parsedDate);
+    final readingTime = '${article['minutes']} мин чтения';
+    final topics = (article['topics'] as Map).keys.map(
+      (topic) => topicNames[topic] ?? topic,
+    );
+    final illustrated = hasArticleIllustration(article);
+    final attribution = article['attribution'] as Map?;
+    final articleUrl = article['url'] as String;
+    final source = attribution?['source'] as String?;
+    final saved = interaction['saved'] == true;
+    final read = interaction['read_at'] != null;
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final outerWidth = MediaQuery.sizeOf(context).width;
+        final spread =
+            date != null &&
+            illustrated &&
+            outerWidth > 900 &&
+            textScale <= 1.25;
+        final medium =
+            date != null &&
+            illustrated &&
+            !spread &&
+            width >= 570 &&
+            textScale <= 1.25;
+        final actionPadding = EdgeInsets.symmetric(
+          horizontal: width < 370 ? 10 : 16,
+          vertical: 10,
+        );
+        final open = FilledButton(
+          style: FilledButton.styleFrom(
+            shape: editionControlShape,
+            padding: actionPadding,
+            minimumSize: const Size(0, 46),
+            visualDensity: VisualDensity.standard,
+            tapTargetSize: MaterialTapTargetSize.padded,
+          ),
+          onPressed: () => _openExternal(context, articleUrl),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Chip(
-                avatar: Icon(
-                  stale ? Icons.history : Icons.auto_awesome,
-                  size: 16,
-                  color: colors.primary,
+              Flexible(
+                child: Text(
+                  'Читать в Википедии',
+                  overflow: TextOverflow.ellipsis,
                 ),
-                label: Text(
-                  stale ? 'Последняя загруженная статья' : 'Статья дня',
-                ),
-                visualDensity: VisualDensity.compact,
               ),
-              if (discovery)
-                const Chip(
-                  label: Text('Новые горизонты'),
-                  visualDensity: VisualDensity.compact,
-                ),
+              const SizedBox(width: 8),
+              const Icon(Icons.open_in_new, size: 16),
             ],
           ),
-          const SizedBox(height: 16),
-        ],
-        Semantics(
-          header: true,
-          child: Text(
-            article['title'] as String,
-            style: theme.textTheme.headlineLarge?.copyWith(
-              fontSize: MediaQuery.sizeOf(context).width < 600 ? 34 : 48,
-              height: 1.13,
-              letterSpacing: -1.2,
+        );
+        final save = Semantics(
+          toggled: saved,
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              shape: editionControlShape,
+              padding: actionPadding,
+              minimumSize: const Size(0, 46),
+              side: BorderSide(color: saved ? colors.tertiary : colors.outline),
+              backgroundColor: saved ? colors.surfaceContainer : null,
+              foregroundColor: saved ? colors.tertiary : null,
+              visualDensity: VisualDensity.standard,
+              tapTargetSize: MaterialTapTargetSize.padded,
             ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          article['summary'] as String,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: colors.onSurfaceVariant,
-            fontSize: 18,
-            height: 1.5,
-          ),
-        ),
-        const SizedBox(height: 20),
-        Text([readingTime, ?dateLabel].join(' · '), style: muted),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            CircleAvatar(
-              radius: 16,
-              backgroundColor: colors.surfaceContainerHighest,
-              foregroundColor: colors.onSurfaceVariant,
-              child: const Icon(Icons.language, size: 18),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text('Википедия', style: theme.textTheme.titleSmall),
-            ),
-          ],
-        ),
-        if (stale) ...[
-          const SizedBox(height: 12),
-          Text(
-            'Это карточка за прошлую дату. Без связи с сервером новая рекомендация не назначается.',
-            style: muted,
-          ),
-        ],
-        if (article['id'] == 'antikythera') ...[
-          const SizedBox(height: 24),
-          const AspectRatio(aspectRatio: 1.8, child: MechanismArt()),
-          const SizedBox(height: 8),
-          Text(
-            'Иллюстрация антикитерского механизма',
-            textAlign: TextAlign.center,
-            style: muted,
-          ),
-        ],
-        const SizedBox(height: 20),
-        const Divider(height: 1),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 12,
-          runSpacing: 4,
-          children: [
-            TextButton.icon(
-              onPressed: () async {
-                final opened = await launchUrl(
-                  Uri.parse(article['url'] as String),
-                  mode: LaunchMode.externalApplication,
-                );
-                if (!opened && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Не удалось открыть браузер.'),
-                    ),
-                  );
-                }
-              },
-              icon: const Icon(Icons.open_in_new, size: 18),
-              label: const Text('Читать в Википедии'),
-            ),
-            TextButton.icon(
-              onPressed: () => runUi(context, () => act('saved', !saved)),
-              icon: Icon(
-                saved ? Icons.bookmark : Icons.bookmark_border,
-                size: 20,
-              ),
-              label: Text(saved ? 'Сохранено' : 'На потом'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        const Divider(height: 1),
-        if (topics.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final topic in topics)
-                Chip(
-                  label: Text(topicNames[topic] ?? topic),
-                  visualDensity: VisualDensity.compact,
-                ),
-            ],
-          ),
-        ],
-        if (explanation != null) ...[
-          const SizedBox(height: 20),
-          Text('Почему эта статья?', style: theme.textTheme.titleSmall),
-          const SizedBox(height: 4),
-          Text(explanation!.replaceAll('THOTH', 'MARGO'), style: muted),
-        ],
-        const SizedBox(height: 28),
-        Text(
-          'Вам интересно это открытие?',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Оценка уточняет будущие рекомендации. Её всегда можно изменить.',
-          style: muted,
-        ),
-        const SizedBox(height: 14),
-        Wrap(
-          spacing: 9,
-          runSpacing: 9,
-          children: feedbackNames.entries
-              .map(
-                (entry) => FilterChip(
-                  selected: interaction['feedback'] == entry.key,
-                  onSelected: (_) => runUi(
-                    context,
-                    () => act(
-                      'feedback',
-                      interaction['feedback'] == entry.key ? null : entry.key,
-                    ),
-                  ),
-                  label: Text(entry.value),
-                  avatar: Icon(switch (entry.key) {
-                    'liked' => Icons.thumb_up_outlined,
-                    'uninterested' => Icons.thumb_down_outlined,
-                    'known' => Icons.check_circle_outline,
-                    _ => Icons.school_outlined,
-                  }, size: 17),
-                ),
-              )
-              .toList(),
-        ),
-        const SizedBox(height: 18),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: () => runUi(
-              context,
-              () => act('read', interaction['read_at'] == null),
-            ),
+            onPressed: () => act('saved', !saved),
             icon: Icon(
-              interaction['read_at'] != null
-                  ? Icons.remove_done
-                  : Icons.done_all,
+              saved ? Icons.bookmark : Icons.bookmark_border,
               size: 18,
             ),
-            label: Text(
-              interaction['read_at'] != null
-                  ? 'Снять отметку «Прочитано»'
-                  : 'Я прочитал(а) статью',
+            label: Text(saved ? 'Сохранено' : 'Сохранить'),
+          ),
+        );
+        final titleText = article['title'] as String;
+        final lastSpace = titleText.lastIndexOf(' ');
+        final headingSize = (outerWidth * .0605).clamp(43.0, 96.0);
+        final title = Semantics(
+          header: true,
+          child: Text.rich(
+            TextSpan(
+              text: date != null && lastSpace > 0
+                  ? titleText.substring(0, lastSpace + 1)
+                  : titleText,
+              children: [
+                if (date != null && lastSpace > 0)
+                  TextSpan(
+                    text: titleText.substring(lastSpace + 1),
+                    style: TextStyle(
+                      color: colors.tertiary,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+              ],
+            ),
+            style: theme.textTheme.headlineLarge?.copyWith(
+              fontSize: date == null ? 40 : headingSize,
+              height: 1.0,
+              letterSpacing: date == null ? -1 : -headingSize * .049,
+            ),
+          ),
+        );
+        final introduction = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              article['summary'] as String,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontSize: 17,
+                height: 1.55,
+                letterSpacing: .05,
+              ),
+            ),
+            if (stale) ...[
+              const SizedBox(height: 12),
+              Text('Новая статья появится после синхронизации.', style: muted),
+            ],
+            const SizedBox(height: 22),
+            Wrap(spacing: 10, runSpacing: 8, children: [open, save]),
+          ],
+        );
+        final imageUrl = _commonsThumbnail(article);
+        final saturn = _isSaturn(article);
+        final figure =
+            imageUrl != null &&
+                article['id'] != 'antikythera' &&
+                (!saturn || !const {'Сатурн', 'Saturn'}.contains(titleText))
+            ? _CommonsFigure(
+                url: imageUrl,
+                title: titleText,
+                attribution: attribution?['image'] as Map?,
+              )
+            : _EditionFigure(saturn: saturn);
+        final contextNotes = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (topics.isNotEmpty) ...[
+              Text.rich(
+                TextSpan(
+                  children: [
+                    const TextSpan(
+                      text: 'Темы  ',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    TextSpan(text: topics.join(' · ')),
+                  ],
+                ),
+                style: muted,
+              ),
+            ],
+          ],
+        );
+        final response = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ExpansionPanelList.radio(
+              elevation: 0,
+              dividerColor: theme.dividerColor,
+              expandedHeaderPadding: EdgeInsets.zero,
+              animationDuration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
+              children: [
+                if (explanation != null)
+                  ExpansionPanelRadio(
+                    value: 'reason',
+                    canTapOnHeader: true,
+                    headerBuilder: (_, _) => const Align(
+                      alignment: Alignment.centerLeft,
+                      child: _SectionTitle('Почему эта статья?'),
+                    ),
+                    body: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          explanation!.replaceAll('THOTH', 'MARGO'),
+                          style: muted,
+                        ),
+                      ),
+                    ),
+                  ),
+                ExpansionPanelRadio(
+                  value: 'rating',
+                  canTapOnHeader: true,
+                  headerBuilder: (_, _) => const Align(
+                    alignment: Alignment.centerLeft,
+                    child: _SectionTitle('Оценить статью'),
+                  ),
+                  body: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _FeedbackChoices(
+                        current: interaction['feedback'] as String?,
+                        onChange: (value) => act('feedback', value),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Semantics(
+              toggled: read,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  visualDensity: VisualDensity.standard,
+                  foregroundColor: read ? colors.tertiary : null,
+                ),
+                onPressed: () => act('read', !read),
+                icon: Icon(
+                  read ? Icons.check_circle : Icons.done_all,
+                  size: 18,
+                ),
+                label: Text(
+                  read ? 'Снять отметку «Прочитано»' : 'Я прочитал(а) статью',
+                ),
+              ),
+            ),
+          ],
+        );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (dateLabel != null) ...[
+              _EditionMasthead(
+                label: stale ? 'Последняя загруженная статья' : 'Статья дня',
+                metadata: [
+                  dateLabel,
+                  readingTime,
+                  if (discovery) 'Новые горизонты',
+                ],
+                tools: tools,
+              ),
+              SizedBox(height: spread ? 25 : 21),
+            ],
+            if (spread)
+              _EditionSpread(
+                left: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [title, const SizedBox(height: 20), introduction],
+                ),
+                right: figure,
+              )
+            else ...[
+              title,
+              const SizedBox(height: 18),
+              if (medium)
+                _EditionSpread(left: figure, right: introduction)
+              else ...[
+                if (illustrated) ...[figure, const SizedBox(height: 18)],
+                introduction,
+              ],
+            ],
+            const SizedBox(height: 27),
+            const Divider(height: 1),
+            const SizedBox(height: 17),
+            if (topics.isEmpty)
+              response
+            else if (spread)
+              _EditionSpread(left: contextNotes, right: response)
+            else ...[
+              contextNotes,
+              const SizedBox(height: 16),
+              const Divider(height: 1),
+              const SizedBox(height: 16),
+              response,
+            ],
+            const Divider(height: 28),
+            Text(
+              (attribution?['notice'] as String? ?? 'Источник — Википедия.')
+                  .replaceAll('THOTH', 'MARGO'),
+              style: muted,
+            ),
+            Wrap(
+              spacing: 14,
+              children: [
+                if (source != null && source != articleUrl)
+                  _SourceLink(label: 'Источник', url: source),
+                if (attribution?['history'] case final String history)
+                  _SourceLink(label: 'Авторы и история', url: history),
+                if (attribution?['license'] case final String license)
+                  _SourceLink(label: 'Лицензия статьи', url: license),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _EditionMasthead extends StatelessWidget {
+  const _EditionMasthead({
+    required this.label,
+    this.metadata = const [],
+    this.tools,
+  });
+
+  final String label;
+  final List<String> metadata;
+  final Widget? tools;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: theme.dividerColor)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 5,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    label,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colors.tertiary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: .65,
+                    ),
+                  ),
+                  if (metadata.isNotEmpty)
+                    Text(
+                      metadata.join(' · '),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (tools != null) ...[const SizedBox(width: 12), tools!],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EditionSpread extends StatelessWidget {
+  const _EditionSpread({required this.left, required this.right});
+
+  final Widget left, right;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(flex: 6, child: left),
+      const SizedBox(width: 40),
+      Expanded(flex: 5, child: right),
+    ],
+  );
+}
+
+class _EditionFigure extends StatelessWidget {
+  const _EditionFigure({required this.saturn});
+  final bool saturn;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xff2b4248)
+              : const Color(0xffd4e1d9),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(0, 0, 7, 7),
+          child: ClipPath(
+            clipper: const _CoverCut(),
+            child: AspectRatio(
+              aspectRatio: saturn ? 4 / 3 : 786 / 435,
+              child: saturn
+                  ? Image.asset(
+                      'assets/saturn-cassini.jpg',
+                      fit: BoxFit.cover,
+                      semanticLabel:
+                          'Сатурн и его кольца на снимке зонда «Кассини»',
+                    )
+                  : const MechanismPhoto(),
             ),
           ),
         ),
-        const Divider(height: 35),
-        Text(
-          ((article['attribution'] as Map?)?['notice'] as String? ??
-                  'Источник — Википедия.')
-              .replaceAll('THOTH', 'MARGO'),
-          style: muted,
+      ),
+      const SizedBox(height: 8),
+      Text(
+        saturn ? 'Сатурн и его кольца' : 'Фрагменты антикитерского механизма',
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          fontSize: 13.5,
+          height: 1.4,
         ),
-        Wrap(
+      ),
+      if (saturn)
+        const _SourceLink(
+          label: 'Фото NASA/JPL/Space Science Institute',
+          url: 'https://photojournal.jpl.nasa.gov/catalog/PIA06077',
+        )
+      else
+        const Wrap(
+          spacing: 14,
           children: [
-            TextButton(
-              onPressed: () => launchUrl(
-                Uri.parse(article['url'] as String),
-                mode: LaunchMode.externalApplication,
-              ),
-              child: const Text('Источник', style: TextStyle(fontSize: 11)),
+            _SourceLink(
+              label: 'Фото Therese Clutario',
+              url: 'https://commons.wikimedia.org/wiki/File:Fragments_of_the_Antikythera_Mechanism.jpg',
             ),
-            if ((article['attribution'] as Map?)?['history'] != null)
-              TextButton(
-                onPressed: () => launchUrl(
-                  Uri.parse(article['attribution']['history'] as String),
-                  mode: LaunchMode.externalApplication,
-                ),
-                child: const Text(
-                  'Авторы и история',
-                  style: TextStyle(fontSize: 11),
-                ),
-              ),
-            if ((article['attribution'] as Map?)?['license'] != null)
-              TextButton(
-                onPressed: () => launchUrl(
-                  Uri.parse(article['attribution']['license'] as String),
-                  mode: LaunchMode.externalApplication,
-                ),
-                child: const Text('CC BY-SA', style: TextStyle(fontSize: 11)),
-              ),
+            _SourceLink(
+              label: 'CC BY 2.0',
+              url: 'https://creativecommons.org/licenses/by/2.0/',
+            ),
           ],
         ),
+    ],
+  );
+}
+
+class _CommonsFigure extends StatelessWidget {
+  const _CommonsFigure({
+    required this.url,
+    required this.title,
+    this.attribution,
+  });
+
+  final String url;
+  final String title;
+  final Map? attribution;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final credit = attribution?['credit'] as String?;
+    final source = attribution?['source'] as String?;
+    final license = attribution?['license'] as String?;
+    final licenseName = attribution?['license_name'] as String?;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AspectRatio(
+          aspectRatio: 3 / 2,
+          child: ColoredBox(
+            color: theme.colorScheme.surfaceContainer,
+            child: Image.network(
+              url,
+              fit: BoxFit.contain,
+              semanticLabel: 'Иллюстрация к статье «$title»',
+              errorBuilder: (context, error, stack) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    'Не удалось загрузить иллюстрацию',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (source != null || license != null)
+          Wrap(
+            spacing: 14,
+            children: [
+              if (source != null)
+                _SourceLink(
+                  label: credit?.isNotEmpty == true
+                      ? credit!
+                      : 'Wikimedia Commons',
+                  url: source,
+                ),
+              if (license != null)
+                _SourceLink(
+                  label: licenseName ?? 'Лицензия изображения',
+                  url: license,
+                ),
+            ],
+          ),
       ],
     );
   }
+}
+
+class _CoverCut extends CustomClipper<Path> {
+  const _CoverCut();
+
+  @override
+  Path getClip(Size size) => Path()
+    ..moveTo(22, 0)
+    ..lineTo(size.width, 0)
+    ..lineTo(size.width, size.height)
+    ..lineTo(0, size.height)
+    ..lineTo(0, 22)
+    ..close();
+
+  @override
+  bool shouldReclip(_CoverCut oldClipper) => false;
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.titleMedium
+          ?.copyWith(fontWeight: FontWeight.w700),
+    ),
+  );
+}
+
+class _FeedbackChoices extends StatelessWidget {
+  const _FeedbackChoices({required this.current, required this.onChange});
+
+  final String? current;
+  final ValueChanged<String?> onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns =
+            constraints.maxWidth >= MediaQuery.textScalerOf(context).scale(300)
+            ? 2
+            : 1;
+        final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
+        return Wrap(
+          spacing: 8,
+          children: [
+            for (final entry in feedbackNames.entries)
+              SizedBox(
+                width: width,
+                child: Semantics(
+                  toggled: current == entry.key,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      alignment: Alignment.centerLeft,
+                      shape: editionControlShape,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 6,
+                      ),
+                      minimumSize: const Size(0, 44),
+                      visualDensity: VisualDensity.standard,
+                      foregroundColor: current == entry.key
+                          ? colors.tertiary
+                          : colors.onSurface,
+                      backgroundColor: current == entry.key
+                          ? colors.surfaceContainer
+                          : null,
+                    ),
+                    onPressed: () =>
+                        onChange(current == entry.key ? null : entry.key),
+                    icon: Icon(
+                      current == entry.key
+                          ? Icons.check_circle
+                          : Icons.radio_button_unchecked,
+                      color: current == entry.key
+                          ? colors.tertiary
+                          : colors.outline,
+                      size: 16,
+                    ),
+                    label: Text(entry.value),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _SourceLink extends StatelessWidget {
+  const _SourceLink({required this.label, required this.url});
+
+  final String label, url;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    style: TextButton.styleFrom(
+      foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+      minimumSize: const Size(0, 44),
+      padding: EdgeInsets.zero,
+      visualDensity: VisualDensity.standard,
+    ),
+    onPressed: () => _openExternal(context, url),
+    child: Text(
+      label,
+      style: TextStyle(
+        fontSize: 12.5,
+        fontWeight: FontWeight.w500,
+        decoration: TextDecoration.underline,
+        decorationThickness: 1,
+        decorationColor: Theme.of(context).colorScheme.onSurfaceVariant
+            .withValues(alpha: .45),
+      ),
+    ),
+  );
+}
+
+Future<void> _openExternal(BuildContext context, String url) async {
+  await runUi(context, () async {
+    final opened = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Не удалось открыть браузер.')),
+      );
+    }
+  });
 }

@@ -27,7 +27,7 @@ void main() {
                       title: 'Мир больше, чем кажется.',
                       description: 'Остановитесь на несколько минут.',
                     ),
-                    MechanismArt(height: 250),
+                    MechanismPhoto(),
                   ],
                 ),
               ),

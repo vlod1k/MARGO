@@ -18,7 +18,7 @@ cd backend
 uv run alembic upgrade head
 ```
 
-Письма восстановления отправляются через [Gmail API](https://developers.google.com/workspace/gmail/api/guides/sending) с обычного Gmail-ящика. Собственный почтовый домен и SMTP не требуются. DuckDNS можно продолжать использовать для адреса API приложения.
+Письма восстановления отправляются через [Gmail API](https://developers.google.com/workspace/gmail/api/guides/sending) с обычного Gmail-ящика. Собственный почтовый домен и SMTP не требуются.
 
 ### Однократное подключение Gmail
 

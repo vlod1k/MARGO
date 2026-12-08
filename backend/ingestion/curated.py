@@ -1,6 +1,7 @@
 """Import editorial targets without an expensive category-graph traversal."""
 from itertools import islice
 from app.article_identity import find_article
+from app.article_images import apply_article_image
 from app.curated import entries
 from app.models import Article
 
@@ -47,11 +48,13 @@ def import_curated(db, wiki, language='ru', limit=100):
             article.classification_status = 'classified'
             article.classification_version = 'curated-v1'
             article.attribution = {
+                **(article.attribution or {}),
                 'catalog_id': entry['id'],
                 'source': url, 'history': url + '?action=history',
                 'license': 'https://creativecommons.org/licenses/by-sa/4.0/',
                 'notice': 'Краткое описание из Википедии, CC BY-SA 4.0. Авторы — в истории изменений. Тематика подобрана редакционно.',
             }
+            apply_article_image(article, page)
             # A failed later request does not discard already imported cards.
             db.commit()
     return result

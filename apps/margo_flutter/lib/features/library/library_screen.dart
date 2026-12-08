@@ -1,92 +1,107 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../app/widgets.dart';
-import '../../app/theme.dart';
 import '../../data/models.dart';
 import '../../sync/controller.dart';
+import '../daily_article/article_screen.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
-  const LibraryScreen({super.key});
+  const LibraryScreen({super.key, this.scrollController});
+
+  final ScrollController? scrollController;
   @override
   ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
 }
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   String search = '', filter = 'all', topic = 'all';
-  Widget articleCard(Json article, AppData data) {
-    final interaction = data.interaction(article['id'] as String);
+  final searchController = TextEditingController();
+  final savedFilterFocus = FocusNode();
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    savedFilterFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> readArticle(Json article) async {
+    await openArticleReader(context, article);
+    if (!mounted || filter != 'saved') return;
+    final data = ref.read(sessionProvider).asData?.value;
+    if (data?.interaction(article['id'] as String)['saved'] == true) return;
+    savedFilterFocus.requestFocus();
+    final target = savedFilterFocus.context;
+    if (target != null && target.mounted) {
+      await Scrollable.ensureVisible(
+        target,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+    }
+  }
+
+  Widget articleRow(Json article, AppData data, DateTime? date) {
+    final theme = Theme.of(context);
+    final id = article['id'] as String;
+    final interaction = data.interaction(id);
     final saved = interaction['saved'] == true;
-    final recommendation = data.history
-        .where((h) => (h['article'] as Map)['id'] == article['id'])
-        .firstOrNull;
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push('/article/${article['id']}'),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      topicNames[(article['topics'] as Map).keys.first] ?? '',
-                      style: const TextStyle(fontSize: 10, color: gold),
-                    ),
+    final topics = (article['topics'] as Map).keys;
+    final metadata = [
+      if (date != null) DateFormat.MMMd('ru').format(date),
+      if (topics.isNotEmpty)
+        topicNames[topics.first] ?? topics.first.toString(),
+      '${article['minutes']} мин',
+      if (interaction['read_at'] != null) 'Прочитано',
+    ];
+    return Column(
+      key: ValueKey(id),
+      children: [
+        const Divider(height: 1),
+        Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                onTap: () => readArticle(article),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        article['title'] as String,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        metadata.join(' · '),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    tooltip: saved ? 'Убрать из сохранённого' : 'Сохранить',
-                    onPressed: () => runUi(
-                      context,
-                      () => ref
-                          .read(sessionProvider.notifier)
-                          .act(article['id'] as String, 'saved', !saved),
-                    ),
-                    icon: Icon(
-                      saved ? Icons.bookmark : Icons.bookmark_border,
-                      color: gold,
-                      size: 21,
-                    ),
-                  ),
-                ],
+                ),
               ),
-              Text(
-                article['title'] as String,
-                style: Theme.of(context).textTheme.titleLarge,
+            ),
+            IconButton(
+              tooltip: saved ? 'Убрать из сохранённого' : 'Сохранить',
+              isSelected: saved,
+              onPressed: () => runUi(
+                context,
+                () =>
+                    ref.read(sessionProvider.notifier).act(id, 'saved', !saved),
               ),
-              const SizedBox(height: 13),
-              Text(
-                article['summary'] as String,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.grey, fontSize: 13),
+              icon: const Icon(Icons.bookmark_outline),
+              selectedIcon: Icon(
+                Icons.bookmark,
+                color: theme.colorScheme.tertiary,
               ),
-              const SizedBox(height: 22),
-              Row(
-                children: [
-                  Text(
-                    recommendation?['date'] as String? ??
-                        (data.isDemo ? 'Демокарточка' : 'Сохранённое'),
-                    style: const TextStyle(fontSize: 10, color: Colors.grey),
-                  ),
-                  const Spacer(),
-                  Text(
-                    '${article['minutes']} мин',
-                    style: const TextStyle(fontSize: 11, color: gold),
-                  ),
-                  const SizedBox(width: 10),
-                  const Icon(Icons.arrow_forward, size: 17, color: gold),
-                ],
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ),
+      ],
     );
   }
 
@@ -100,26 +115,53 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           (topic == 'all' || (a['topics'] as Map).containsKey(topic)) &&
           (a['title'] as String).toLowerCase().contains(search.toLowerCase());
     }).toList();
-    return Column(
+    final dates = <String, DateTime>{};
+    for (final entry in data.history) {
+      final date = DateTime.tryParse(entry['date'] as String? ?? '');
+      final id = (entry['article'] as Map?)?['id'] as String?;
+      if (date != null && id != null && (dates[id]?.isBefore(date) ?? true)) {
+        dates[id] = date;
+      }
+    }
+    articles.sort((left, right) {
+      final a = dates[left['id']];
+      final b = dates[right['id']];
+      if (a == null) return b == null ? 0 : 1;
+      return b == null ? -1 : b.compareTo(a);
+    });
+    final groups = <String, List<Json>>{};
+    for (final article in articles) {
+      final date = dates[article['id']];
+      final key = date == null
+          ? 'Без даты'
+          : DateFormat.yMMMM('ru').format(date);
+      (groups[key] ??= []).add(article);
+    }
+    final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const PageHeading(
-          eyebrow: 'ЗНАНИЯ, К КОТОРЫМ ХОЧЕТСЯ ВЕРНУТЬСЯ',
-          title: 'Моя библиотека.',
-          description:
-              'Загруженные карточки остаются с вами даже без интернета.',
+        Semantics(
+          header: true,
+          child: Text(
+            'Библиотека',
+            style: Theme.of(context).textTheme.headlineLarge,
+          ),
         ),
+        const SizedBox(height: 24),
+      ],
+    );
+    final toolbar = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children:
-              {
-                    'all': 'Все статьи',
-                    'saved': 'Сохранённое',
-                    'read': 'Прочитанное',
-                  }.entries
+              {'all': 'Архив', 'saved': 'Сохранённые', 'read': 'Прочитанное'}
+                  .entries
                   .map(
                     (e) => ChoiceChip(
+                      focusNode: e.key == 'saved' ? savedFilterFocus : null,
                       label: Text(e.value),
                       selected: filter == e.key,
                       onSelected: (_) => setState(() => filter = e.key),
@@ -138,8 +180,19 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     ? size.maxWidth
                     : size.maxWidth * .55,
                 child: TextField(
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.search),
+                  controller: searchController,
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: search.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Очистить поиск',
+                            icon: const Icon(Icons.close),
+                            onPressed: () {
+                              searchController.clear();
+                              setState(() => search = '');
+                            },
+                          ),
                     hintText: 'Найти открытие',
                   ),
                   onChanged: (v) => setState(() => search = v),
@@ -168,48 +221,76 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           ),
         ),
         const SizedBox(height: 26),
+      ],
+    );
+    final results = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         if (articles.isEmpty)
-          const Card(
+          ColoredBox(
+            color: Theme.of(context).colorScheme.surfaceContainer,
             child: Padding(
-              padding: EdgeInsets.all(35),
-              child: Column(
-                children: [
-                  Icon(Icons.auto_stories_outlined, size: 35, color: gold),
-                  SizedBox(height: 20),
-                  Text('Открытия появятся здесь постепенно.'),
-                  SizedBox(height: 8),
-                  Text(
-                    'Сохраните статью дня или попробуйте другой фильтр.',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                ],
+              padding: const EdgeInsets.all(20),
+              child: Text(
+                filter == 'saved' && search.isEmpty && topic == 'all'
+                    ? 'Здесь появятся сохранённые статьи.'
+                    : 'Статьи не найдены. Попробуйте изменить поиск или фильтры.',
               ),
             ),
           )
         else
-          LayoutBuilder(
-            builder: (context, size) {
-              final count = size.maxWidth > 1150
-                  ? 3
-                  : size.maxWidth > 650
-                  ? 2
-                  : 1;
-              final width = (size.maxWidth - (count - 1) * 18) / count;
-              return Wrap(
-                spacing: 18,
-                runSpacing: 18,
-                children: articles
-                    .map(
-                      (article) => SizedBox(
-                        width: width,
-                        child: articleCard(article, data),
-                      ),
-                    )
-                    .toList(),
-              );
-            },
-          ),
+          for (final group in groups.entries) ...[
+            const SizedBox(height: 14),
+            Text(group.key, style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 10),
+            for (final article in group.value)
+              articleRow(article, data, dates[article['id']]),
+          ],
       ],
+    );
+    if (widget.scrollController == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [header, toolbar, results],
+      );
+    }
+
+    final width = MediaQuery.sizeOf(context).width;
+    final gutter = width >= 900
+        ? 64.0
+        : width <= 360
+        ? 16.0
+        : 22.0;
+    final edge = ((width - 990) / 2).clamp(gutter, double.infinity);
+    return SelectionArea(
+      child: CustomScrollView(
+        controller: widget.scrollController,
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(edge, 20, edge, 0),
+            sliver: SliverToBoxAdapter(child: header),
+          ),
+          if (MediaQuery.sizeOf(context).height > 540)
+            PinnedHeaderSliver(
+              child: ColoredBox(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: edge),
+                  child: toolbar,
+                ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: edge),
+              sliver: SliverToBoxAdapter(child: toolbar),
+            ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(edge, 0, edge, 24),
+            sliver: SliverToBoxAdapter(child: results),
+          ),
+        ],
+      ),
     );
   }
 }

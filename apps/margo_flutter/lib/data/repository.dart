@@ -14,7 +14,7 @@ import 'package:timezone/timezone.dart' as tz;
 class MargoRepository {
   static const _configuredEndpoint = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://margo-test.duckdns.org',
+    defaultValue: 'https://margo.invalid',
   );
 
   final LocalDatabase local;
@@ -123,11 +123,17 @@ class MargoRepository {
         return _synchronize();
       });
 
-  Future<AppData> cached({String? message}) async => AppData(
-    snapshot: await local.read(demoMode ? 'demo_snapshot' : 'snapshot') ?? {},
-    pending: demoMode ? 0 : (await local.pending()).length,
-    message: message,
-  );
+  Future<AppData> cached({String? message}) async {
+    final snapshot =
+        await local.read(demoMode ? 'demo_snapshot' : 'snapshot') ?? {};
+    return AppData(
+      snapshot: demoMode && snapshot.isNotEmpty
+          ? {...snapshot, 'articles': demoArticles}
+          : snapshot,
+      pending: demoMode ? 0 : (await local.pending()).length,
+      message: message,
+    );
+  }
 
   Future<void> requestPasswordReset(String email) async {
     await dio.post(

@@ -1,0 +1,185 @@
+{
+  "findings": [
+    {
+      "category": "unresolved",
+      "file": ".tools/release-publish-source/MARGO-main/legacy/web/app/page.tsx",
+      "line": 38,
+      "message": "Native date/time input is used without an explicit ownership decision.",
+      "remediation": "Record Date as native or reuse the typed/authored canonical owner.",
+      "ruleId": "ownership.native-date-undecided",
+      "severity": "error"
+    },
+    {
+      "category": "unresolved",
+      "file": ".tools/release-publish-source/MARGO-main/legacy/web/app/page.tsx",
+      "line": 36,
+      "message": "Native select is used without an explicit ownership decision.",
+      "remediation": "Record Select/Listbox as native or reuse the authored canonical owner.",
+      "ruleId": "ownership.native-select-undecided",
+      "severity": "error"
+    },
+    {
+      "category": "unresolved",
+      "file": "backend/app/admin_assets/index.html",
+      "line": 47,
+      "message": "Native select is used without an explicit ownership decision.",
+      "remediation": "Record Select/Listbox as native or reuse the authored canonical owner.",
+      "ruleId": "ownership.native-select-undecided",
+      "severity": "error"
+    },
+    {
+      "category": "unresolved",
+      "file": ".tools/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/share/scan-build/sorttable.js",
+      "line": null,
+      "message": "Configured source file cannot be read as UTF-8 text: 'utf-8' codec can't decode byte 0xa3 in position 7228: invalid start byte",
+      "remediation": "Convert the source to UTF-8 or remove it from the configured source roots.",
+      "ruleId": "source.unreadable",
+      "severity": "error"
+    },
+    {
+      "category": "unresolved",
+      "file": ".tools/standalone-ndk/android-ndk-r28c/toolchains/llvm/prebuilt/windows-x86_64/share/scan-build/sorttable.js",
+      "line": null,
+      "message": "Configured source file cannot be read as UTF-8 text: 'utf-8' codec can't decode byte 0xa3 in position 7228: invalid start byte",
+      "remediation": "Convert the source to UTF-8 or remove it from the configured source roots.",
+      "ruleId": "source.unreadable",
+      "severity": "error"
+    },
+    {
+      "category": "violation",
+      "file": ".tools/flutter/dev/docs/analytics-footer.html",
+      "line": 7,
+      "message": "Enabled literal button has no detectable action or submit behavior.",
+      "remediation": "Connect the button to a real action, make it a submit button, or disable/remove it.",
+      "ruleId": "affordance.actionless-button",
+      "severity": "error"
+    },
+    {
+      "category": "violation",
+      "file": "backend/app/admin_assets/index.html",
+      "line": 34,
+      "message": "Enabled literal button has no detectable action or submit behavior.",
+      "remediation": "Connect the button to a real action, make it a submit button, or disable/remove it.",
+      "ruleId": "affordance.actionless-button",
+      "severity": "error"
+    },
+    {
+      "category": "violation",
+      "file": ".tools/flutter/dev/snippets/config/skeletons/dartpad-sample.html",
+      "line": 7,
+      "message": "Empty hash links look actionable but have no destination.",
+      "remediation": "Use a real route/action or render non-interactive text.",
+      "ruleId": "affordance.empty-href",
+      "severity": "error"
+    },
+    {
+      "category": "violation",
+      "file": ".tools/flutter/dev/snippets/config/skeletons/sample.html",
+      "line": 6,
+      "message": "Empty hash links look actionable but have no destination.",
+      "remediation": "Use a real route/action or render non-interactive text.",
+      "ruleId": "affordance.empty-href",
+      "severity": "error"
+    },
+    {
+      "category": "violation",
+      "file": ".tools/flutter/dev/snippets/config/skeletons/snippet.html",
+      "line": 7,
+      "message": "Empty hash links look actionable but have no destination.",
+      "remediation": "Use a real route/action or render non-interactive text.",
+      "ruleId": "affordance.empty-href",
+      "severity": "error"
+    },
+    {
+      "category": "violation",
+      "file": ".tools/release-publish-source/MARGO-main/legacy/web/app/page.tsx",
+      "line": 30,
+      "message": "Empty hash links look actionable but have no destination.",
+      "remediation": "Use a real route/action or render non-interactive text.",
+      "ruleId": "affordance.empty-href",
+      "severity": "error"
+    },
+    {
+      "category": "violation",
+      "file": ".tools/flutter/bin/cache/dart-sdk/bin/resources/dartdoc/templates/404error.html",
+      "line": 13,
+      "message": "Application-owned form does not declare its validation owner.",
+      "remediation": "Add noValidate/novalidate and implement the canonical validation contract.",
+      "ruleId": "form.novalidate-missing",
+      "severity": "error"
+    },
+    {
+      "category": "violation",
+      "file": ".tools/flutter/bin/cache/dart-sdk/bin/resources/dartdoc/templates/_search_sidebar.html",
+      "line": 3,
+      "message": "Application-owned form does not declare its validation owner.",
+      "remediation": "Add noValidate/novalidate and implement the canonical validation contract.",
+      "ruleId": "form.novalidate-missing",
+      "severity": "error"
+    },
+    {
+      "category": "violation",
+      "file": "backend/app/admin_assets/index.html",
+      "line": 46,
+      "message": "Application-owned form does not declare its validation owner.",
+      "remediation": "Add noValidate/novalidate and implement the canonical validation contract.",
+      "ruleId": "form.novalidate-missing",
+      "severity": "error"
+    },
+    {
+      "category": "violation",
+      "file": ".tools/android-sdk/ndk/28.2.13676358/simpleperf/purgatorio/templates/styles.css",
+      "line": 21,
+      "message": "Scrollbar theme does not provide both standards-based scrollbar properties.",
+      "remediation": "Add global scrollbar-color and scrollbar-width standards properties plus fallbacks.",
+      "ruleId": "scrollbar.webkit-only",
+      "severity": "error"
+    },
+    {
+      "category": "violation",
+      "file": ".tools/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/share/clang/clang-doc-default-stylesheet.css",
+      "line": 83,
+      "message": "Scrollbar theme does not provide both standards-based scrollbar properties.",
+      "remediation": "Add global scrollbar-color and scrollbar-width standards properties plus fallbacks.",
+      "ruleId": "scrollbar.webkit-only",
+      "severity": "error"
+    },
+    {
+      "category": "violation",
+      "file": ".tools/flutter/dev/docs/assets/snippets.css",
+      "line": 18,
+      "message": "Scrollbar theme does not provide both standards-based scrollbar properties.",
+      "remediation": "Add global scrollbar-color and scrollbar-width standards properties plus fallbacks.",
+      "ruleId": "scrollbar.webkit-only",
+      "severity": "error"
+    },
+    {
+      "category": "violation",
+      "file": ".tools/standalone-ndk/android-ndk-r28c/simpleperf/purgatorio/templates/styles.css",
+      "line": 21,
+      "message": "Scrollbar theme does not provide both standards-based scrollbar properties.",
+      "remediation": "Add global scrollbar-color and scrollbar-width standards properties plus fallbacks.",
+      "ruleId": "scrollbar.webkit-only",
+      "severity": "error"
+    },
+    {
+      "category": "violation",
+      "file": ".tools/standalone-ndk/android-ndk-r28c/toolchains/llvm/prebuilt/windows-x86_64/share/clang/clang-doc-default-stylesheet.css",
+      "line": 83,
+      "message": "Scrollbar theme does not provide both standards-based scrollbar properties.",
+      "remediation": "Add global scrollbar-color and scrollbar-width standards properties plus fallbacks.",
+      "ruleId": "scrollbar.webkit-only",
+      "severity": "error"
+    }
+  ],
+  "mode": "strict",
+  "projectRoot": "C:\\Users\\vladk\\scripts\\THOT",
+  "schemaVersion": 1,
+  "summary": {
+    "errors": 19,
+    "total": 19,
+    "unresolved": 5,
+    "violations": 14,
+    "warnings": 0
+  }
+}

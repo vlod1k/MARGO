@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MARGO · Админка</title>
+  <link rel="stylesheet" href="assets/admin.css">
+  <script src="assets/admin.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand"><span class="mark" aria-hidden="true">M</span><strong>MARGO</strong> <span>Админка</span></div>
+    <nav id="sections" aria-label="Разделы" hidden>
+      <a href="#server" aria-current="page">Сервер</a>
+      <a href="#database">База данных</a>
+    </nav>
+  </header>
+  <main>
+    <section id="launch" aria-labelledby="launch-title">
+      <div class="heading">
+        <div>
+          <h1 id="launch-title">Откройте админку через сервер</h1>
+          <p>Когда запущен локальный сервис или SSH-туннель, откройте <a href="http://127.0.0.1:8001/">127.0.0.1:8001</a>.</p>
+        </div>
+      </div>
+      <noscript><p>Для работы админки включите JavaScript в браузере.</p></noscript>
+    </section>
+    <section id="server" aria-labelledby="server-title" hidden>
+      <div class="heading">
+        <div>
+          <h1 id="server-title">Состояние сервера</h1>
+          <p id="updated" role="status">Загрузка состояния…</p>
+        </div>
+        <button id="refresh" type="button">Обновить</button>
+      </div>
+      <div id="checks" class="checks"></div>
+    </section>
+    <section id="database" aria-labelledby="database-title" hidden>
+      <div class="heading">
+        <div>
+          <h1 id="database-title">База данных</h1>
+          <p>Только просмотр</p>
+        </div>
+      </div>
+      <div class="data-panel">
+        <form id="search">
+          <label>Таблица <select id="table" required disabled></select></label>
+          <label class="search-field">Поиск <input id="query" type="search" maxlength="120" placeholder="Введите текст"></label>
+          <button type="submit">Найти</button>
+        </form>
+        <p id="row-status" role="status"></p>
+        <div id="table-region" class="table-region" tabindex="0" role="region" aria-label="Результаты поиска" hidden>
+          <table><thead id="columns"></thead><tbody id="rows"></tbody></table>
+        </div>
+        <div class="pagination">
+          <button id="previous" type="button" disabled>Назад</button>
+          <span id="page">Страница 1</span>
+          <button id="next" type="button" disabled>Дальше</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:margo/app/theme.dart';
+import 'package:margo/app/widgets.dart';
 import 'package:margo/data/models.dart';
 import 'package:margo/data/repository.dart';
 import 'package:margo/sync/controller.dart';
@@ -68,14 +71,37 @@ class FakeSession extends SessionController {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final launches = <MethodCall>[];
+  var browserAvailable = true;
   setUpAll(tz.initializeTimeZones);
-  for (final width in [390.0, 1280.0]) {
+  setUp(() {
+    launches.clear();
+    browserAvailable = true;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/url_launcher'),
+          (call) async {
+            launches.add(call);
+            return browserAvailable;
+          },
+        );
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/url_launcher'),
+          null,
+        );
+  });
+  for (final width in [360.0, 390.0, 1280.0]) {
     for (final screen in <Widget>[
       const TodayScreen(),
       const LibraryScreen(),
       const StatisticsScreen(),
       const ProfileScreen(),
     ]) {
+      if (width == 360 && screen is! TodayScreen) continue;
       testWidgets(
         '${screen.runtimeType} renders at $width with enlarged text',
         (tester) async {
@@ -101,7 +127,7 @@ void main() {
                         body: MediaQuery(
                           data: MediaQuery.of(context).copyWith(
                             textScaler: TextScaler.linear(
-                              width < 500 ? 1.4 : 1,
+                              width == 390 ? 1.4 : 1,
                             ),
                           ),
                           child: SingleChildScrollView(
@@ -120,6 +146,29 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
+          if (screen is LibraryScreen && width == 390) {
+            final bookmark = find.byTooltip('Сохранить');
+            final savedTab = find.widgetWithText(ChoiceChip, 'Сохранённые');
+            await tester.tap(bookmark);
+            await tester.pumpAndSettle();
+            await tester.tap(savedTab);
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('Антикитерский механизм'));
+            await tester.pumpAndSettle();
+            await tester.ensureVisible(find.text('Сохранено'));
+            await tester.tap(find.text('Сохранено'));
+            await tester.pumpAndSettle();
+            await tester.tap(find.byTooltip('Закрыть статью'));
+            await tester.pumpAndSettle();
+            expect(
+              find.text('Здесь появятся сохранённые статьи.'),
+              findsOneWidget,
+            );
+            expect(
+              tester.widget<ChoiceChip>(savedTab).focusNode?.hasFocus,
+              true,
+            );
+          }
           if (screen is ProfileScreen) {
             final changePassword = find.text('Сменить пароль');
             expect(changePassword, findsOneWidget);
@@ -134,12 +183,49 @@ void main() {
             await tester.pumpAndSettle();
           }
           if (screen is TodayScreen) {
+            final readAction = tester.getRect(find.text('Читать в Википедии'));
+            final illustration = tester.getRect(find.byType(MechanismPhoto));
+            if (width == 360) {
+              final saveLabel = tester.renderObject<RenderParagraph>(
+                find.text('Сохранить'),
+              );
+              expect(
+                saveLabel.getBoxesForSelection(
+                  const TextSelection(baseOffset: 0, extentOffset: 9),
+                ),
+                hasLength(1),
+                reason:
+                    'The save label must stay on one line on a small phone.',
+              );
+            }
+            if (width < 500) {
+              expect(readAction.top, greaterThan(illustration.bottom));
+            } else {
+              expect(readAction.right, lessThan(illustration.left));
+            }
             expect(
               find.textContaining('Последняя загруженная статья'),
               findsOneWidget,
             );
-            await tester.ensureVisible(find.text('На потом'));
-            await tester.tap(find.text('На потом'));
+            await tester.ensureVisible(find.text('Читать в Википедии'));
+            await tester.tap(find.text('Читать в Википедии'));
+            await tester.pumpAndSettle();
+            expect(find.byType(Dialog), findsNothing);
+            expect(launches, hasLength(1));
+            expect(launches.single.method, 'launch');
+            final arguments = launches.single.arguments as Map;
+            expect(
+              arguments['url'],
+              Uri.parse(article['url'] as String).toString(),
+            );
+            expect(arguments['useWebView'], false);
+            expect(arguments['useSafariVC'], false);
+            browserAvailable = false;
+            await tester.tap(find.text('Читать в Википедии'));
+            await tester.pumpAndSettle();
+            expect(find.text('Не удалось открыть браузер.'), findsOneWidget);
+            await tester.ensureVisible(find.text('Сохранить'));
+            await tester.tap(find.text('Сохранить'));
             await tester.pumpAndSettle();
             expect(find.text('Сохранено'), findsOneWidget);
             await tester.ensureVisible(find.text('Я прочитал(а) статью'));

@@ -125,3 +125,47 @@ class DeviceToken(Base):
     platform: Mapped[str] = mapped_column(String(20))
     token: Mapped[str] = mapped_column(Text)
     __table_args__ = (UniqueConstraint("user_id", "token"),)
+
+
+class ReadingEvent(Base):
+    __tablename__ = 'reading_events'
+    user_id: Mapped[str] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    article_id: Mapped[str] = mapped_column(ForeignKey('articles.id'), primary_key=True)
+    read_at: Mapped[str] = mapped_column(String(40))
+    local_date: Mapped[str] = mapped_column(String(10))
+    timezone: Mapped[str] = mapped_column(String(80))
+
+
+class DailyContinuation(Base):
+    __tablename__ = 'daily_continuations'
+    user_id: Mapped[str] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    local_date: Mapped[str] = mapped_column(String(10), primary_key=True)
+    recommendation_id: Mapped[str] = mapped_column(ForeignKey('daily_recommendations.id', ondelete='CASCADE'))
+
+
+class MotivationState(Base):
+    __tablename__ = 'motivation_states'
+    user_id: Mapped[str] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    weekly_goal: Mapped[int] = mapped_column(default=3, server_default='3')
+    active_expedition_id: Mapped[str | None] = mapped_column(String(60))
+    goal_version: Mapped[int] = mapped_column(default=0, server_default='0')
+    expedition_version: Mapped[int] = mapped_column(default=0, server_default='0')
+
+
+class ExpeditionProgress(Base):
+    __tablename__ = 'expedition_progress'
+    user_id: Mapped[str] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    expedition_id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    started_at: Mapped[str] = mapped_column(String(40))
+    completed_at: Mapped[str | None] = mapped_column(String(40))
+
+
+class ReviewState(Base):
+    __tablename__ = 'review_states'
+    user_id: Mapped[str] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    question_id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    answer: Mapped[int | None]
+    answered_at: Mapped[str | None] = mapped_column(String(40))
+    due_at: Mapped[str] = mapped_column(String(40))
+    repetitions: Mapped[int] = mapped_column(default=0, server_default='0')
+    version: Mapped[int] = mapped_column(default=0, server_default='0')

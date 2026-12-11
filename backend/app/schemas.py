@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-from pydantic import AwareDatetime, BaseModel, EmailStr, Field, field_validator, model_validator
+from pydantic import AwareDatetime, BaseModel, EmailStr, Field, StrictInt, field_validator, model_validator
 from .catalog import TOPICS
 
 Feedback = Literal['liked','uninterested','known','difficult']
@@ -46,6 +46,7 @@ class Operation(BaseModel):
     value: bool | Feedback | None
     base_version: int = Field(ge=0)
     read_at: AwareDatetime | None = None
+    read_timezone: str | None = Field(default=None, max_length=80)
 
     @field_validator('read_at', mode='before')
     @classmethod
@@ -58,14 +59,45 @@ class Operation(BaseModel):
 
     @model_validator(mode='after')
     def validate_read_time(self):
+        if self.read_timezone is not None:
+            if self.field != 'read' or self.value is not True:
+                raise ValueError('read_timezone допустимо только для read=true')
+            try: ZoneInfo(self.read_timezone)
+            except (ZoneInfoNotFoundError, ValueError): raise ValueError('Неизвестный часовой пояс')
         if self.read_at is not None:
             if self.field != 'read' or self.value is not True:
                 raise ValueError('read_at допустимо только для read=true')
             if self.read_at > datetime.now(timezone.utc) + timedelta(minutes=5):
                 raise ValueError('read_at не может быть в будущем (допуск 5 минут)')
         return self
+
+class MotivationOperation(BaseModel):
+    operation_id: UUID
+    action: Literal['goal', 'start_expedition', 'answer', 'defer']
+    target_id: str | None = Field(default=None, min_length=1, max_length=60)
+    value: StrictInt | None = None
+    base_version: int = Field(ge=0)
+    occurred_at: AwareDatetime
+    timezone: str | None = Field(default=None, max_length=80)
+
+    @model_validator(mode='after')
+    def validate_action(self):
+        if self.occurred_at > datetime.now(timezone.utc) + timedelta(minutes=5):
+            raise ValueError('Время действия не может быть в будущем')
+        if self.action == 'goal' and self.value not in (2, 3, 4, 5):
+            raise ValueError('Цель должна быть от двух до пяти дней')
+        if self.action != 'goal' and self.target_id is None:
+            raise ValueError('Требуется идентификатор маршрута или вопроса')
+        if self.action == 'answer' and self.value is None:
+            raise ValueError('Требуется вариант ответа')
+        if self.timezone is not None:
+            try: ZoneInfo(self.timezone)
+            except (ZoneInfoNotFoundError, ValueError): raise ValueError('Неизвестный часовой пояс')
+        return self
+
 class SyncRequest(BaseModel):
     operations: list[Operation] = Field(max_length=100)
+    motivation_operations: list[MotivationOperation] = Field(default_factory=list, max_length=100)
 class Vote(BaseModel):
     operation_id: UUID
     feedback: Feedback | None

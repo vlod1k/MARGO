@@ -23,7 +23,9 @@ from .services import profile_json, article_json, get_today, recommendation_json
 from fastapi import Request
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from .inventory import inventory
+from .motivation import apply_motivation_operation, continuation_for, motivation_snapshot
 
 @asynccontextmanager
 async def lifespan(app):
@@ -204,7 +206,12 @@ def today(user:User=AUTH,db:DBSession=DB):
         item=get_today(db,user);db.commit()
     except IntegrityError:
         db.rollback();item=get_today(db,user);db.commit()
-    return {**recommendation_json(db,item),'catalog':inventory(db,user.id)}
+    motivation = motivation_snapshot(db,user)
+    local_date = datetime.now(timezone.utc).astimezone(ZoneInfo(user.timezone)).date().isoformat()
+    continuation = continuation_for(db,user,local_date)
+    continuing = continuation is not None and continuation.id == item.id
+    return {**recommendation_json(db,item),'catalog':inventory(db,user.id),
+            'motivation':motivation,'continuing':continuing}
 
 @app.get('/api/recommendations/history')
 def history(user:User=AUTH,db:DBSession=DB):
@@ -216,17 +223,19 @@ def article(article_id:str,user:User=AUTH,db:DBSession=DB):
     if not item: raise HTTPException(404,'Статья не найдена')
     return article_json(item)
 
-def process(db,user,operations):
+def process(db,user,operations,motivation_operations=()):
     db.execute(select(User).where(User.id==user.id).with_for_update()).scalar_one()
     try:
-        result=[apply_operation(db,user,op) for op in operations];db.commit()
+        result=[apply_operation(db,user,op) for op in operations]
+        result.extend(apply_motivation_operation(db,user,op) for op in motivation_operations)
+        db.commit()
     except IntegrityError:
         db.rollback();raise HTTPException(409,'Параллельная синхронизация. Повторите запрос с теми же operation_id.')
     return result
 
 @app.post('/api/sync/operations')
 def sync(body:SyncRequest,user:User=AUTH,db:DBSession=DB):
-    results=process(db,user,body.operations)
+    results=process(db,user,body.operations,body.motivation_operations)
     return {'results':results,**sync_snapshot(db,user)}
 
 @app.post('/api/articles/{article_id}/feedback')

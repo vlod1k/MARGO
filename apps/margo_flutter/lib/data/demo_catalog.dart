@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'models.dart';
+import 'motivation.dart';
 
 // Original short descriptions bundled with the app, with optional Commons covers.
 final List<Json> demoArticles =
@@ -110,6 +111,7 @@ Json createDemoSnapshot() {
 }
 
 Json updateDemoWeights(Json snapshot) {
+  ensureDemoMotivation(snapshot, demoArticles);
   final profile = snapshot['profile'] as Json;
   final interests = profile['interests'] as List;
   final weights = {

@@ -15,6 +15,7 @@ import 'package:margo/app/app_fonts.dart';
 import 'package:margo/app/theme.dart';
 import 'package:margo/data/demo_catalog.dart';
 import 'package:margo/data/models.dart';
+import 'package:margo/data/repository.dart';
 import 'package:margo/sync/controller.dart';
 
 const outDir = String.fromEnvironment(
@@ -23,6 +24,8 @@ const outDir = String.fromEnvironment(
 );
 
 class ScreenshotSession extends SessionController {
+  ScreenshotSession({this.afterRead = false});
+  final bool afterRead;
   @override
   Future<AppData> build() async {
     final snapshot = createDemoSnapshot();
@@ -46,7 +49,17 @@ class ScreenshotSession extends SessionController {
         if (entry is Map) entry['saved'] = true;
       }
     }
-    return AppData(snapshot: snapshot, online: true);
+    return AppData(
+      snapshot: afterRead
+          ? MargoRepository.overlay(snapshot, {
+              'article_id': 'antikythera',
+              'field': 'read',
+              'value': true,
+              'base_version': 0,
+            })
+          : snapshot,
+      online: true,
+    );
   }
 
   @override
@@ -88,11 +101,23 @@ void main() {
       size: const Size(1440, 1100),
       platform: TargetPlatform.windows,
     ),
-    (name: 'mob', size: const Size(430, 932), platform: TargetPlatform.android),
+    (
+      name: 'tablet',
+      size: const Size(820, 1180),
+      platform: TargetPlatform.android,
+    ),
+    (name: 'mob', size: const Size(390, 932), platform: TargetPlatform.android),
+    (
+      name: 'narrow',
+      size: const Size(320, 900),
+      platform: TargetPlatform.android,
+    ),
   ]) {
     for (final scene in [
       (route: '/', slug: 'today', mode: ThemeMode.light),
       (route: '/', slug: 'today-dark', mode: ThemeMode.dark),
+      (route: '/', slug: 'today-read', mode: ThemeMode.light),
+      (route: '/', slug: 'question', mode: ThemeMode.light),
       (route: '/library', slug: 'library', mode: ThemeMode.light),
       (route: '/statistics', slug: 'statistics', mode: ThemeMode.light),
       (route: '/profile', slug: 'profile', mode: ThemeMode.light),
@@ -111,7 +136,12 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
-              sessionProvider.overrideWith(ScreenshotSession.new),
+              sessionProvider.overrideWith(
+                () => ScreenshotSession(
+                  afterRead:
+                      scene.slug == 'today-read' || scene.slug == 'question',
+                ),
+              ),
               themeProvider.overrideWith(() => ScreenshotTheme(scene.mode)),
               appFontProvider.overrideWith((ref) async => null),
             ],
@@ -119,8 +149,22 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await tester.runAsync(
+          () => precacheImage(
+            const AssetImage('assets/articles/antikythera-fragments.jpg'),
+            boundaryKey.currentContext!,
+          ),
+        );
+        await tester.pumpAndSettle();
         appRouter.go(scene.route);
         await tester.pumpAndSettle();
+        if (scene.slug == 'question' || scene.slug == 'today-read') {
+          await tester.ensureVisible(find.text('Вспомнить'));
+          if (scene.slug == 'question') {
+            await tester.tap(find.text('Вспомнить'));
+          }
+          await tester.pumpAndSettle();
+        }
         expect(tester.takeException(), isNull);
         final boundary =
             boundaryKey.currentContext!.findRenderObject()

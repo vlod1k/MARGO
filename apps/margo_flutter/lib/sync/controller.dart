@@ -77,6 +77,15 @@ class SessionController extends AsyncNotifier<AppData> {
     _publish(await repository.enterDemo(), ticket);
   }
 
+  Future<void> motivate(String action, {String? targetId, int? value}) async {
+    final ticket = ++_epoch;
+    _publish(
+      await repository.motivate(action, targetId: targetId, value: value),
+      ticket,
+    );
+    if (ref.mounted && ticket == _epoch) unawaited(refresh());
+  }
+
   Future<void> preferences(Json profile) async {
     final ticket = ++_epoch;
     _publish(await repository.preferences(profile), ticket);

@@ -225,7 +225,7 @@ void main() {
         }
       }
       expect(find.textContaining('Деморежим · Без аккаунта'), findsOneWidget);
-      expect(find.text('Антикитерский механизм'), findsOneWidget);
+      expect(find.text('Антикитерский механизм'), findsWidgets);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       debugDefaultTargetPlatformOverride = null;
@@ -253,7 +253,7 @@ void main() {
       await tester.ensureVisible(find.text('Попробовать без аккаунта'));
       await tester.tap(find.text('Попробовать без аккаунта'));
       await tester.pumpAndSettle();
-      expect(find.text('Антикитерский механизм'), findsOneWidget);
+      expect(find.text('Антикитерский механизм'), findsWidgets);
       expect(find.textContaining('Деморежим · Без аккаунта'), findsOneWidget);
       final spotlight = find.descendant(
         of: find.byType(EditorialDock),

@@ -8,6 +8,7 @@ from .models import Article, DailyRecommendation, Interaction, SyncOperation, Us
 from .catalog import TOPICS
 from recommendation import engine
 from .inventory import inventory, unseen_articles
+from .motivation import continuation_for, expedition_recommendation, motivation_snapshot, record_reading, remove_reading, update_completions
 
 def article_json(article):
     data = {key:getattr(article,key) for key in ['id','title','summary','url','image_url','language','topics','minutes','attribution']}
@@ -33,6 +34,10 @@ def get_today(db,user,instant=None):
     db.execute(select(User).where(User.id==user.id).with_for_update()).scalar_one()
     existing=db.scalar(select(DailyRecommendation).where(DailyRecommendation.user_id==user.id,DailyRecommendation.recommendation_date==local_date))
     if existing: return existing
+    continuation = continuation_for(db,user,local_date)
+    if continuation is not None: return continuation
+    expedition = expedition_recommendation(db,user,local_date)
+    if expedition is not None: return expedition
     history=db.scalars(select(DailyRecommendation).where(DailyRecommendation.user_id==user.id).order_by(DailyRecommendation.recommendation_date)).all()
     interactions=db.scalars(select(Interaction).where(Interaction.user_id==user.id)).all()
     all_articles={a.id:a for a in db.scalars(select(Article)).all()}
@@ -61,7 +66,9 @@ def recommendation_json(db,item):
 
 def apply_operation(db,user,op):
     # Keep fingerprints of operations from older clients unchanged.
-    payload=op.model_dump(mode='json',exclude={'read_at'} if op.read_at is None else set())
+    # Timezone is context for the first reading event, not a change to the
+    # interaction operation. Older binaries ignore it; keep their fingerprints.
+    payload=op.model_dump(mode='json',exclude={'read_timezone'} | ({'read_at'} if op.read_at is None else set()))
     fingerprint=hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
     key=(user.id,str(op.operation_id))
     prior=db.get(SyncOperation,key)
@@ -84,7 +91,15 @@ def apply_operation(db,user,op):
         if op.field=='read':
             if not op.value: item.read_at=None
             elif not item.read_at: item.read_at=(op.read_at or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
-        else: setattr(item,op.field,op.value)
+            if item.read_at:
+                record_reading(db,user,op.article_id,item.read_at,op.read_timezone)
+            else:
+                remove_reading(db,user,op.article_id)
+        else:
+            setattr(item,op.field,op.value)
+            if op.field=='feedback':
+                db.flush()
+                update_completions(db,user)
         versions[op.field]=versions.get(op.field,0)+1
         item.field_versions=versions;item.version+=1
     result={'operation_id':str(op.operation_id),'status':status,'interaction':interaction_json(item)}
@@ -96,4 +111,4 @@ def sync_snapshot(db,user):
     history=db.scalars(select(DailyRecommendation).where(DailyRecommendation.user_id==user.id).order_by(DailyRecommendation.recommendation_date.desc())).all()
     interactions=db.scalars(select(Interaction).where(Interaction.user_id==user.id)).all()
     ids={d.article_id for d in history}|{i.article_id for i in interactions}
-    return {'profile':profile_json(db,user),'catalog':inventory(db,user.id),'history':[recommendation_json(db,d) for d in history],'interactions':[interaction_json(i) for i in interactions],'articles':[article_json(db.get(Article,id)) for id in sorted(ids)]}
+    return {'profile':profile_json(db,user),'catalog':inventory(db,user.id),'history':[recommendation_json(db,d) for d in history],'interactions':[interaction_json(i) for i in interactions],'articles':[article_json(db.get(Article,id)) for id in sorted(ids)],'motivation':motivation_snapshot(db,user)}

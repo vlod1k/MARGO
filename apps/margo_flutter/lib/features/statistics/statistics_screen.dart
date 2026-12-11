@@ -6,6 +6,8 @@ import 'package:timezone/timezone.dart' as tz;
 import '../daily_article/article_screen.dart';
 import '../../data/models.dart';
 import '../../sync/controller.dart';
+import '../../data/motivation.dart';
+import '../motivation/motivation_widgets.dart';
 
 String _dateKey(DateTime date) => DateFormat('yyyy-MM-dd').format(date);
 
@@ -54,7 +56,12 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       final date = DateTime.tryParse(entry['read_at'] as String);
       final article = articles[entry['article_id']];
       if (date != null) {
-        final key = _dateKey(tz.TZDateTime.from(date, location));
+        final event = jsonList(data.motivation?['reading_events'])
+            .where((event) => event['article_id'] == entry['article_id'])
+            .firstOrNull;
+        final key =
+            event?['local_date'] as String? ??
+            _dateKey(tz.TZDateTime.from(date, location));
         readDates.add(key);
         if (article != null) (readsByDay[key] ??= []).add(article);
       }
@@ -361,6 +368,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                   children: [calendar, const SizedBox(height: 20), detail],
                 ),
         ),
+        const MotivationCollection(),
         const Divider(height: 38),
         Text('Горизонты знаний', style: theme.textTheme.titleLarge),
         const SizedBox(height: 14),

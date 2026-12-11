@@ -9,6 +9,8 @@ import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../data/models.dart';
 import '../../sync/controller.dart';
+import '../../data/motivation.dart';
+import '../motivation/motivation_widgets.dart';
 
 bool _isSaturn(Json? article) => (article?['title'] as String? ?? '')
     .toLowerCase()
@@ -91,9 +93,12 @@ class TodayScreen extends ConsumerWidget {
     if (today == null) {
       final empty = data.snapshot['catalog_empty'] as Map?;
       final exhausted = empty != null;
+      final blocked =
+          (data.motivation?['active_expedition'] as Json?)?['available'] ==
+          false;
       final language = empty?['language'] == 'en' ? 'английском' : 'русском';
       final inventory = empty?['inventory'] as Map?;
-      return Column(
+      final content = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _EditionMasthead(label: 'Статья дня', tools: tools),
@@ -110,7 +115,9 @@ class TodayScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    exhausted
+                    blocked
+                        ? 'Материал экспедиции временно недоступен'
+                        : exhausted
                         ? (empty['code'] == 'catalog_empty'
                               ? 'Каталог ещё наполняется'
                               : 'Вы просмотрели все доступные статьи')
@@ -119,7 +126,9 @@ class TodayScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    exhausted
+                    blocked
+                        ? 'Пройденные открытия сохранены. Можно проверить доступность позже или выбрать другую экспедицию.'
+                        : exhausted
                         ? 'Новых статей на $language языке пока нет. Проверьте обновления позже или откройте сохранённые материалы.'
                         : 'Подключитесь к серверу и синхронизируйте приложение. Ранее загруженные карточки доступны в библиотеке.',
                   ),
@@ -154,12 +163,15 @@ class TodayScreen extends ConsumerWidget {
           ),
         ],
       );
+      return data.motivation?['supported'] == true
+          ? MotivationToday(article: content)
+          : content;
     }
     final location = tz.getLocation(data.profile!['timezone'] as String);
     final now = tz.TZDateTime.now(location);
     final actual =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-    final stale = today['date'] != actual;
+    final stale = today['date'] != actual && today['continuing'] != true;
     final readDays = <String>{
       for (final interaction in data.interactions)
         if (DateTime.tryParse(interaction['read_at'] as String? ?? '')
@@ -167,6 +179,27 @@ class TodayScreen extends ConsumerWidget {
           DateFormat('yyyy-MM-dd')
               .format(tz.TZDateTime.from(timestamp, location)),
     };
+    if (data.motivation?['supported'] == true) {
+      final article = today['article'] as Json;
+      final route = data.motivation!['active_expedition'] as Json?;
+      final steps = jsonList(route?['steps']);
+      final index = steps.indexWhere(
+        (step) => step['article_id'] == article['id'],
+      );
+      return MotivationToday(
+        article: ArticleView(
+          article: article,
+          explanation: today['explanation'] as String,
+          date: today['date'] as String,
+          stale: stale,
+          tools: tools,
+          combined: true,
+          expeditionLabel: index >= 0
+              ? 'Открытие ${index + 1} из ${steps.length}'
+              : null,
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -228,12 +261,16 @@ class ArticleView extends ConsumerWidget {
     this.stale = false,
     this.discovery = false,
     this.tools,
+    this.combined = false,
+    this.expeditionLabel,
   });
 
   final Json article;
   final String? explanation, date;
   final bool stale, discovery;
   final Widget? tools;
+  final bool combined;
+  final String? expeditionLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -275,7 +312,7 @@ class ArticleView extends ConsumerWidget {
         final spread =
             date != null &&
             illustrated &&
-            outerWidth > 900 &&
+            (combined ? width >= 720 : outerWidth > 900) &&
             textScale <= 1.25;
         final medium =
             date != null &&
@@ -301,7 +338,9 @@ class ArticleView extends ConsumerWidget {
             children: [
               Flexible(
                 child: Text(
-                  'Читать в Википедии',
+                  expeditionLabel != null
+                      ? (read ? 'Перечитать открытие' : 'Продолжить экспедицию')
+                      : 'Читать в Википедии',
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -333,7 +372,9 @@ class ArticleView extends ConsumerWidget {
         );
         final titleText = article['title'] as String;
         final lastSpace = titleText.lastIndexOf(' ');
-        final headingSize = (outerWidth * .0605).clamp(43.0, 96.0);
+        final headingSize = combined
+            ? (width * .084).clamp(43.0, 76.0)
+            : (outerWidth * .0605).clamp(43.0, 96.0);
         final title = Semantics(
           header: true,
           child: Text.rich(
@@ -487,9 +528,11 @@ class ArticleView extends ConsumerWidget {
           children: [
             if (dateLabel != null) ...[
               _EditionMasthead(
-                label: stale ? 'Последняя загруженная статья' : 'Статья дня',
+                label: stale
+                    ? 'Последняя загруженная статья'
+                    : expeditionLabel ?? 'Статья дня',
                 metadata: [
-                  dateLabel,
+                  if (!combined) dateLabel,
                   readingTime,
                   if (discovery) 'Новые горизонты',
                 ],
@@ -510,7 +553,11 @@ class ArticleView extends ConsumerWidget {
               const SizedBox(height: 18),
               if (medium)
                 _EditionSpread(left: figure, right: introduction)
-              else ...[
+              else if (combined && illustrated) ...[
+                introduction,
+                const SizedBox(height: 24),
+                figure,
+              ] else ...[
                 if (illustrated) ...[figure, const SizedBox(height: 18)],
                 introduction,
               ],

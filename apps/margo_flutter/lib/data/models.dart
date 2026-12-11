@@ -42,6 +42,7 @@ class AppData {
   });
   Json? get profile => snapshot['profile'] as Json?;
   Json? get today => snapshot['today'] as Json?;
+  Json? get motivation => snapshot['motivation'] as Json?;
   List<Json> get articles => (snapshot['articles'] as List? ?? [])
       .map((a) => Map<String, dynamic>.from(a as Map))
       .toList();

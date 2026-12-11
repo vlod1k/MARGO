@@ -30,7 +30,9 @@ def test_daily_is_fixed_after_preferences_and_vote(client):
     response=client.patch('/api/preferences',headers=h,json={**p,'interests':['space'],'version':p['version']})
     assert response.status_code==200,response.text
     client.post('/api/sync/operations',headers=h,json={'operations':[operation(first['article']['id'],'feedback','liked')]})
-    assert client.get('/api/recommendations/today',headers=h).json()==first
+    second=client.get('/api/recommendations/today',headers=h).json()
+    # Journey metadata reflects the current profile; the assigned edition stays fixed.
+    assert {k:v for k,v in second.items() if k!='motivation'}=={k:v for k,v in first.items() if k!='motivation'}
 
 def test_retry_is_idempotent_and_votes_are_replaced(client):
     h=account(client)

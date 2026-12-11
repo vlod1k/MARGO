@@ -57,6 +57,24 @@ def test_three_months_of_recommendations_without_repeats(db):
     assert len(set(cards)) == 90
 
 
+def test_rosetta_correction_repairs_existing_seed_without_replacing_imported_text(db):
+    seed_catalog(db)
+    card = db.get(Article, 'rosetta')
+    card.summary = 'Одна надпись на трёх языках, открывшая путь к чтению древнеегипетской письменности.'
+    db.commit()
+    seed_catalog(db)
+    assert 'двух языках' in card.summary
+    assert 'трёх системах письма' in card.summary
+    from app.expedition_catalog import QUESTIONS
+    question = QUESTIONS['recall-rosetta']
+    assert 'трёх языках' not in ' '.join([*question['choices'], question['explanation']])
+    assert 'двух языках' in question['choices'][question['correct_index']]
+    card.summary = 'Отредактированный или импортированный текст с собственной атрибуцией'
+    db.commit()
+    seed_catalog(db)
+    assert card.summary == 'Отредактированный или импортированный текст с собственной атрибуцией'
+
+
 def test_import_redirect_preserves_id_feedback_and_reimport(db):
     seed_catalog(db)
     user = User(email='import@example.com', password_hash='test')

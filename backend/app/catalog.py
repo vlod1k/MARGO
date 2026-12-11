@@ -21,7 +21,7 @@ SEEDS = [
  ('voyager','Золотая пластинка «Вояджера»','Музыка, голоса и изображения Земли в послании для возможных внеземных цивилизаций.',{'space':1,'music':.6},9),
  ('fibonacci','Числа Фибоначчи','Последовательность чисел, связывающая математику с узорами живой природы.',{'mathematics':1,'nature':.5},11),
  ('stoicism','Стоицизм','Античная философия о свободе выбора, спокойствии и внимании к настоящему.',{'philosophy':1,'history':.6},14),
- ('rosetta','Розеттский камень','Одна надпись на трёх языках, открывшая путь к чтению древнеегипетской письменности.',{'languages':1,'history':.9},9),
+ ('rosetta','Розеттский камень','Одна надпись на двух языках и в трёх системах письма, открывшая путь к чтению древнеегипетской письменности.',{'languages':1,'history':.9},9),
  ('turing','Машина Тьюринга','Мысленный эксперимент, который помогает определить границы вычислимого.',{'programming':1,'mathematics':.8},13),
  ('periodic','Периодическая система химических элементов','Порядок в разнообразии вещества: как свойства элементов складываются в закономерность.',{'chemistry':1,'history':.3},10),
  ('memory','Память','Как мы сохраняем опыт, вспоминаем прошлое и почему воспоминания меняются.',{'psychology':1,'biology':.4},12),
@@ -40,7 +40,12 @@ def seed_catalog(db):
         if not db.get(Subtopic,slug+'-general'):
             db.add(Subtopic(slug=slug+'-general',topic_id=slug,name=name,seed_categories=[name]))
     for id,title,summary,weights,minutes in SEEDS:
-        if not find_article(db,'ru',article_id=id,titles=(title,)):
+        existing = find_article(db,'ru',article_id=id,titles=(title,))
+        # Correct only our exact historical copy, preserving imported/editorial
+        # text, attribution and article IDs. OUP: https://blog.oup.com/2010/07/rosetta-stone/
+        if id == 'rosetta' and existing is not None and existing.summary == 'Одна надпись на трёх языках, открывшая путь к чтению древнеегипетской письменности.':
+            existing.summary = summary
+        if existing is None:
             url='https://ru.wikipedia.org/wiki/'+quote(title.replace(' ','_'))
             db.add(Article(id=id,title=title,summary=summary,url=url,topics=weights,minutes=minutes,classification_status='classified',attribution={'source':url,'history':url+'?action=history','notice':'Авторское краткое описание MARGO. Полный текст и сведения об авторах — в Википедии.'}))
     imported_entries={a.attribution.get('catalog_id') for a in db.scalars(select(Article)).all() if a.attribution}

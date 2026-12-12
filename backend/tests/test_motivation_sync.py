@@ -102,6 +102,16 @@ def test_published_recall_is_optional_and_does_not_count_as_reading(client, monk
     assert invalid.status_code == 422
 
 
+def test_approved_readings_offer_one_question_for_each_route_stop(client):
+    headers = account(client)
+    state = client.get('/api/library', headers=headers).json()['motivation']
+    stops = {step['article_id'] for route in state['expeditions'] for step in route['steps']}
+    assert len(state['questions']) == len(stops) == 13
+    assert {q['article_id'] for q in state['questions']} == stops
+    assert not state['reviews']
+    assert len(read(client, headers)['motivation']['reviews']) == 1
+
+
 def test_draft_questions_are_not_published_or_accepted(client, monkeypatch):
     from app.expedition_catalog import QUESTIONS
     monkeypatch.setitem(QUESTIONS['recall-antikythera-v2'], 'approved', False)

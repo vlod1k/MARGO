@@ -1,6 +1,6 @@
-# Первые чтения MARGO: редакционный пакет для проверки
+# Первые чтения MARGO: редакционный пакет
 
-Дата проверки источников: 11 декабря 2026 года. Статус: **редакционный черновик, ожидает человеческой проверки и явного одобрения**. Этот документ не публикует тексты и не меняет каталог, базу данных или флаги `approved`.
+Дата проверки источников: 11 декабря 2026 года. Статус: **все 13 вопросов одобрены пользователем 12 декабря 2026 года**. Этот документ не публикует тексты и не меняет каталог, базу данных или флаги `approved`.
 
 Объём согласованного пакета: 13 остановок трёх существующих маршрутов и отдельное чтение «Эпистемология». Заголовки и `catalog_id` соответствуют `backend/app/catalog.py`, `backend/app/curated.py` и `backend/app/expedition_catalog.py`. Все тексты ниже — самостоятельные авторские объяснения для чтения внутри MARGO; ссылки служат проверке и дальнейшему изучению. Читать внешнюю статью для ответа не требуется.
 
@@ -33,9 +33,9 @@
 - [Freeth et al., Nature, 2006 — аннотация в PubMed](https://pubmed.ncbi.nlm.nih.gov/17136087/): датировка, календарь, фазы, затмения и томография, абзацы 1 и 3–4. Проверена аннотация, не полный платный текст.
 - [UCL, Experts recreate a mechanical Cosmos, 2021](https://www.ucl.ac.uk/news/2021/mar/experts-recreate-mechanical-cosmos-worlds-first-computer): обломки, передачи и статус реконструкции передней части, абзацы 1 и 4. Числовой пример и настольная аналогия в абзацах 2 и 5 — авторские, не описание найденной передачи.
 
-### Необязательный вопрос — черновик
+### Необязательный вопрос
 
-`question_id: recall-antikythera-v2` · `correct_index: 1` · `approved: false`
+`question_id: recall-antikythera-v2` · `correct_index: 1` · `approved: true`
 
 Что позволяло механизму показывать небесные циклы для выбранной даты?
 
@@ -71,9 +71,9 @@
 - [Science Museum Group, Watt’s second separate condenser, 1765](https://collection.sciencemuseumgroup.org.uk/objects/co50928/watts-second-separate-condenser-1765): потери при нагреве и охлаждении цилиндра, отдельная камера, абзацы 3–4.
 - [Science Museum Group, Newcomen engine](https://collection.sciencemuseumgroup.org.uk/search/objects?q=newcomen%20engine): каталог для дальнейшей музейной проверки схемы. Объяснение разности давлений — физическое объяснение автора; аналогия с мастерской и критерий сравнения циклов — авторские. Перед публикацией редактору проверить схему рабочего хода по техническому музейному описанию, а не использовать поисковую страницу как доказательство.
 
-### Необязательный вопрос — черновик
+### Необязательный вопрос
 
-`question_id: recall-curated-steamengine-v2` · `correct_index: 2` · `approved: false`
+`question_id: recall-curated-steamengine-v2` · `correct_index: 2` · `approved: true`
 
 Почему отдельный конденсатор позволял расходовать меньше топлива?
 
@@ -108,9 +108,9 @@
 - [Stanford Encyclopedia of Philosophy, Turing Machines](https://plato.stanford.edu/entries/turing-machine/): устройство модели, исторический контекст и универсальная машина, абзацы 1, 3–4.
 - [Stanford Encyclopedia of Philosophy, Computability and Complexity](https://plato.stanford.edu/entries/computability/): различение вычислимости и сложности, проблема остановки, абзацы 3 и 5. Пример с единицами — самостоятельно составленная демонстрация, не перевод примера источника.
 
-### Необязательный вопрос — черновик
+### Необязательный вопрос
 
-`question_id: recall-turing-v2` · `correct_index: 0` · `approved: false`
+`question_id: recall-turing-v2` · `correct_index: 0` · `approved: true`
 
 Что утверждает описанный в тексте результат о проблеме остановки?
 
@@ -145,9 +145,9 @@
 - [Nokia Bell Labs, 1956 Nobel Prize in Physics](https://www.nokia.com/bell-labs/about/awards/1956-nobel-prize-physics/): работа 1947 года, управление током и демонстрация усиления, абзацы 1–2. Точная дата внутри декабря не используется: подпись и основной текст страницы не полностью согласованы.
 - [Computer History Museum, Metal Oxide Semiconductor Transistor Demonstrated](https://www.computerhistory.org/siliconengine/metal-oxide-semiconductor-mos-transistor-demonstrated/): затвор, изолятор, MOS, применение в усилении, переключении и интегральных схемах, абзацы 3–5. Кран и перекрёсток — авторские аналогии. Текст не отождествляет исторический точечный прибор с MOS.
 
-### Необязательный вопрос — черновик
+### Необязательный вопрос
 
-`question_id: recall-curated-transistor-v2` · `correct_index: 1` · `approved: false`
+`question_id: recall-curated-transistor-v2` · `correct_index: 1` · `approved: true`
 
 Откуда берётся дополнительная энергия выходного сигнала при усилении?
 
@@ -183,9 +183,9 @@
 - [FAA, GPS — How It Works](https://www.faa.gov/about/office_org/headquarters_offices/ato/service_units/techops/navservices/gnss/gps/howitworks): четыре сигнала, три координаты, время и атмосферные задержки, абзацы 1 и 4–5.
 - [ESA Navipedia](https://gssc.esa.int/navipedia/index.php/Code_Based_Positioning_%28SPS%29) объясняет связь псевдодальности с поправкой часов приёмника.
 
-### Необязательный вопрос — черновик
+### Необязательный вопрос
 
-`question_id: recall-curated-gps-v2` · `correct_index: 2` · `approved: false`
+`question_id: recall-curated-gps-v2` · `correct_index: 2` · `approved: true`
 
 Зачем в стандартном решении нужны сигналы минимум четырёх спутников?
 
@@ -220,9 +220,9 @@
 - [Kew, The hidden fungi-plant partnerships shaping England’s ecosystems](https://www.kew.org/science/read-and-watch/englands-mycorrhizas): гифы, доступ к почвенным ресурсам и обмен углерода, абзацы 1–3. Используется объяснение микоризы, без переноса оценок конкретного обследования на все леса.
 - [Karst, Jones, Hoeksema, Nature Ecology & Evolution, 2023](https://www.nature.com/articles/s41559-023-01986-1): пределы доказательств о сетях, абзац 4; [доступная копия авторского научного текста](https://gwern.net/doc/statistics/bias/2023-karst.pdf) используется для проверки, поскольку страница издателя не открылась полностью. Щётка и последовательность мысленных проверок — авторские примеры, не отчёт о проведённом эксперименте.
 
-### Необязательный вопрос — черновик
+### Необязательный вопрос
 
-`question_id: recall-mycelium-v2` · `correct_index: 0` · `approved: false`
+`question_id: recall-mycelium-v2` · `correct_index: 0` · `approved: true`
 
 Исследователь нашёл грибную связь между двумя корнями. Какой вывод уже следует из одной этой находки?
 
@@ -257,9 +257,9 @@
 - [OpenStax Biology 2e, Community Ecology, Symbiosis](https://openstax.org/books/biology-2e/pages/45-6-community-ecology): широкое и узкое значения, мутуализм, комменсализм, паразитизм, абзацы 2–3.
 - [National Park Service, Lichens — Timpanogos Cave](https://www.nps.gov/tica/learn/nature/lichens.htm) и [US Fish & Wildlife Service, Lichen: What the fungus is it?](https://www.fws.gov/story/2023-12/lichen-what-fungus-it): партнёры лишайника и их функции, абзац 1. Два счёта и неизвестный организм — авторский способ рассуждения, не описание отдельного исследованного вида.
 
-### Необязательный вопрос — черновик
+### Необязательный вопрос
 
-`question_id: recall-curated-symbiosis-v2` · `correct_index: 2` · `approved: false`
+`question_id: recall-curated-symbiosis-v2` · `correct_index: 2` · `approved: true`
 
 При длительной тесной связи один вид получает пользу, а другой испытывает ущерб. Как это названо в принятой в тексте классификации?
 
@@ -295,9 +295,9 @@
 - [OpenStax Biology 2e, The Light-Dependent Reactions of Photosynthesis](https://openstax.org/books/biology-2e/pages/8-2-the-light-dependent-reactions-of-photosynthesis): хлоропласты, перенос электронов и расщепление воды, абзац 2.
 - [OpenStax Biology 2e, Using Light Energy to Make Organic Molecules](https://openstax.org/books/biology-2e/pages/8-3-using-light-energy-to-make-organic-molecules): фиксация углерода, абзац 3. Мастерская — авторская аналогия. Здесь описан кислородный фотосинтез растений; текст не утверждает, что всякий фотосинтез выделяет кислород.
 
-### Необязательный вопрос — черновик
+### Необязательный вопрос
 
-`question_id: recall-curated-photosynthesis-v2` · `correct_index: 0` · `approved: false`
+`question_id: recall-curated-photosynthesis-v2` · `correct_index: 0` · `approved: true`
 
 Как распределены роли света и углекислого газа при описанном фотосинтезе?
 
@@ -333,9 +333,9 @@
 - [USGS, Groundwater: What is Groundwater?](https://www.usgs.gov/water-science-school/science/groundwater-what-groundwater): поры и трещины, абзац 3; проверена индексируемая выдержка страницы.
 - [Utah Geological Survey, Groundwater & Aquifers](https://geology.utah.gov/water/groundwater/groundwater-aquifers/): связанность пор и движение воды, абзац 3. Губка и сравнение двух участков — авторские учебные примеры, без количественного прогноза для конкретного участка.
 
-### Необязательный вопрос — черновик
+### Необязательный вопрос
 
-`question_id: recall-curated-watercycle-v2` · `correct_index: 1` · `approved: false`
+`question_id: recall-curated-watercycle-v2` · `correct_index: 1` · `approved: true`
 
 Почему наличие круговорота не гарантирует достаточно воды в конкретном месте?
 
@@ -370,9 +370,9 @@
 - [Oxford University Press, Rosetta Stone](https://blog.oup.com/2010/07/rosetta-stone/): два языка, три письменности, декрет, картуши, Юнг и Шампольон, абзацы 1–3 и 5. Не повторяется ошибочное «три языка», встречающееся даже во вводной формулировке этого источника: его основной текст явно уточняет различие.
 - [Smarthistory, The Rosetta Stone](https://smarthistory.org/the-rosetta-stone/): музейное объяснение параллельных надписей и дешифровки, абзацы 3 и 5. Транслитерация и объявление — авторские аналогии. Отдельно оговорено, что две египетские версии не являются простой побуквенной заменой.
 
-### Необязательный вопрос — черновик
+### Необязательный вопрос
 
-`question_id: recall-rosetta-v2` · `correct_index: 2` · `approved: false`
+`question_id: recall-rosetta-v2` · `correct_index: 2` · `approved: true`
 
 Как соотносятся языки и системы письма на Розеттском камне?
 
@@ -407,9 +407,9 @@
 - [UNESCO World Heritage, Chang’an–Tianshan Corridor](https://whc.unesco.org/en/list/1442): сеть, посредники, инфраструктура и буддийские памятники, абзацы 1 и 3–4. Размер и состав этого коридора не выдаются за описание всего Шёлкового пути.
 - [UNESCO, About the Silk Roads](https://www.unesco.org/en/silk-roads/about-silk-roads): сухопутные и морские связи, обмен навыками и культурой, абзацы 1, 4–5. Тюк ткани и разделение пути вещи и умения — авторские мысленные примеры, не история конкретного каравана.
 
-### Необязательный вопрос — черновик
+### Необязательный вопрос
 
-`question_id: recall-silkroad-v2` · `correct_index: 0` · `approved: false`
+`question_id: recall-silkroad-v2` · `correct_index: 0` · `approved: true`
 
 Как товар мог преодолеть большое расстояние без путешествия одного торговца через всю сеть?
 
@@ -445,9 +445,9 @@
 - [Library of Congress, Gutenberg Bible — Frequently Asked Questions](https://guides.loc.gov/gutenberg/questions): латинский текст и устройство колонок, абзац 1.
 - [British Library, Printing the Gutenberg Bible](https://www.bl.uk/treasures/gutenberg/printing.html): техническое объяснение набора и печатания — адрес исторического проекта; доступность и содержание требуется подтвердить перед публикацией. Для проверки первенства используется [UNESCO, Jikji](https://www.unesco.org/en/memory-world/jikji): предшествующая корейская печать металлическим подвижным шрифтом. Сто объявлений и повторение ошибки — авторские примеры, а не количественная оценка производства Гутенберга.
 
-### Необязательный вопрос — черновик
+### Необязательный вопрос
 
-`question_id: recall-curated-gutenberg-v2` · `correct_index: 1` · `approved: false`
+`question_id: recall-curated-gutenberg-v2` · `correct_index: 1` · `approved: true`
 
 В чём описанное преимущество подвижных литер при подготовке следующей страницы?
 
@@ -482,9 +482,9 @@
 - [NASA, Golden Record Contents](https://science.nasa.gov/mission/voyager/golden-record-contents/): отбор содержания, 55 языков, 115 изображений, аналоговая запись, абзацы 1–2.
 - [NASA, Golden Record Cover](https://science.nasa.gov/mission/voyager/golden-record-cover/): игла, двоичные числа, водородная единица времени и проверочная картинка с кругом, абзацы 3–4. Последовательность чисел и аналогия с архивом — авторские примеры. Исторический текст NASA местами содержит старые прогнозы движения аппаратов; они здесь не повторяются.
 
-### Необязательный вопрос — черновик
+### Необязательный вопрос
 
-`question_id: recall-voyager-v2` · `correct_index: 0` · `approved: false`
+`question_id: recall-voyager-v2` · `correct_index: 0` · `approved: true`
 
 Зачем среди инструкций предусмотрен проверочный круг?
 

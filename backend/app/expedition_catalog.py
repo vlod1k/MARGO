@@ -1,4 +1,4 @@
-"""Small editorial routes through existing cards. Questions await human review.
+"""Small editorial routes through existing cards. The first 13 v2 questions were approved on 2026-12-12.
 
 Publication is explicit: a reviewer must verify the source and explanation and
 add the reviewed version to APPROVED_IDS.
@@ -25,7 +25,21 @@ EXPEDITIONS = (
 READINGS = json.loads(Path(__file__).with_name('readings.json').read_text('utf8'))
 
 # Explicit approval applies only to the reviewed question version.
-APPROVED_IDS = frozenset()
+APPROVED_IDS = frozenset({
+    'recall-antikythera-v2',
+    'recall-curated-steamengine-v2',
+    'recall-turing-v2',
+    'recall-curated-transistor-v2',
+    'recall-curated-gps-v2',
+    'recall-mycelium-v2',
+    'recall-curated-symbiosis-v2',
+    'recall-curated-photosynthesis-v2',
+    'recall-curated-watercycle-v2',
+    'recall-rosetta-v2',
+    'recall-silkroad-v2',
+    'recall-curated-gutenberg-v2',
+    'recall-voyager-v2',
+})
 QUESTIONS = {}
 for catalog_id, reading in READINGS.items():
     question = reading.pop('question', None)

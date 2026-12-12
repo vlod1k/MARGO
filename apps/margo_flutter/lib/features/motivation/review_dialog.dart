@@ -5,6 +5,7 @@ import '../../data/models.dart';
 import '../../data/repository.dart';
 import '../../sync/controller.dart';
 import '../../app/theme.dart';
+import '../daily_article/article_screen.dart';
 
 Future<void> showRecall(BuildContext context, Json question) =>
     showDialog<void>(
@@ -55,6 +56,12 @@ class _RecallDialogState extends ConsumerState<_RecallDialog> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final question = widget.question;
+    final article = ref
+        .watch(sessionProvider)
+        .requireValue
+        .articles
+        .where((a) => a['id'] == question['article_id'] && a['reading'] != null)
+        .firstOrNull;
     final choices = (question['choices'] as List).cast<String>();
     final correct = question['correct_index'] as int;
     return Dialog(
@@ -97,6 +104,15 @@ class _RecallDialogState extends ConsumerState<_RecallDialog> {
                           color: colors.onSurfaceVariant,
                         ),
                       ),
+                      if (article != null)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
+                            onPressed: () =>
+                                openArticleReader(context, article),
+                            child: const Text('Перечитать выпуск'),
+                          ),
+                        ),
                       const SizedBox(height: 14),
                       Text(
                         question['prompt'] as String,

@@ -52,7 +52,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       if (date != null) DateFormat.MMMd('ru').format(date),
       if (topics.isNotEmpty)
         topicNames[topics.first] ?? topics.first.toString(),
-      '${article['minutes']} мин',
+      '${(article['reading'] as Map?)?['minutes'] ?? article['minutes']} мин',
       if (interaction['read_at'] != null) 'Прочитано',
     ];
     return Column(

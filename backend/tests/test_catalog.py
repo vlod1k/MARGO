@@ -57,6 +57,24 @@ def test_three_months_of_recommendations_without_repeats(db):
     assert len(set(cards)) == 90
 
 
+def test_standalone_readings_follow_import_identity_and_keep_answers_private(db):
+    from app.expedition_catalog import EXPEDITIONS, QUESTIONS, READINGS
+
+    seed_catalog(db)
+    stops = {key for route in EXPEDITIONS for key in route['articles']}
+    assert set(READINGS) == stops | {'curated-epistemology'}
+    assert {q['catalog_id'] for q in QUESTIONS.values()} == stops
+    assert {q['correct_index'] for q in QUESTIONS.values()} == {0, 1, 2}
+    for key in READINGS:
+        reading = article_json(db.get(Article, key))['reading']
+        assert reading['paragraphs'] and reading['takeaway'] and reading['sources']
+        assert 'question' not in reading and 'correct_index' not in reading
+    card = Article(id='wiki-42', language='ru', attribution={'catalog_id': 'curated-epistemology'})
+    assert article_json(card)['reading']['minutes'] == 2
+    card.language = 'en'
+    assert 'reading' not in article_json(card)
+
+
 def test_rosetta_correction_repairs_existing_seed_without_replacing_imported_text(db):
     seed_catalog(db)
     card = db.get(Article, 'rosetta')
@@ -66,9 +84,9 @@ def test_rosetta_correction_repairs_existing_seed_without_replacing_imported_tex
     assert 'двух языках' in card.summary
     assert 'трёх системах письма' in card.summary
     from app.expedition_catalog import QUESTIONS
-    question = QUESTIONS['recall-rosetta']
+    question = QUESTIONS['recall-rosetta-v2']
     assert 'трёх языках' not in ' '.join([*question['choices'], question['explanation']])
-    assert 'двух языках' in question['choices'][question['correct_index']]
+    assert 'Два языка' in question['choices'][question['correct_index']]
     card.summary = 'Отредактированный или импортированный текст с собственной атрибуцией'
     db.commit()
     seed_catalog(db)

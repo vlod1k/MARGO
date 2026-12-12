@@ -3,6 +3,7 @@ import hashlib
 import os
 import secrets
 import time
+from datetime import date
 from pathlib import Path
 
 import httpx
@@ -11,8 +12,10 @@ from fastapi.responses import FileResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from sqlalchemy import or_, select, text
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app.database import engine
+from app.return_funnel import expedition_funnel
 from app.models import Article, DailyRecommendation, Interaction, Subtopic, Topic, User
 from workers.monitor import read_status
 from workers.status import status_dir
@@ -63,6 +66,17 @@ async def protect_responses(request, call_next):
         "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     )
     return response
+
+
+@app.get('/api/expedition-funnel')
+def funnel(expedition_id: str | None = None, start: date | None = None, end: date | None = None):
+    """Filter first starts by UTC calendar dates, start inclusive and end exclusive."""
+    if start and end and start >= end:
+        raise HTTPException(422, 'Дата окончания должна быть позже даты начала')
+    with Session(engine) as db:
+        if engine.dialect.name == 'postgresql':
+            db.execute(text('SET TRANSACTION READ ONLY'))
+        return {'start': start, 'end': end, 'expeditions': expedition_funnel(db, expedition_id, start, end)}
 
 
 @app.get('/')

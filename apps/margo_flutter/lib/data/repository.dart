@@ -264,12 +264,58 @@ class MargoRepository {
           message: 'Действие сохранено на устройстве',
         );
       });
+  // Capture the time and zone before waiting on a possibly slow sync.
+  Future<void> visitExpedition(AppData displayed) {
+    final route = displayed.motivation?['active_expedition']?['id'];
+    if (displayed.isDemo ||
+        route == null ||
+        !supportsAction(displayed.motivation, 'visit_expedition')) {
+      return Future.value();
+    }
+    final instant = DateTime.now().toUtc();
+    final zone = displayed.profile!['timezone'] as String;
+    return _lock.synchronized(() async {
+      final snapshot = await local.read('snapshot');
+      if (token == null ||
+          demoMode ||
+          snapshot == null ||
+          snapshot['profile']?['id'] != displayed.profile!['id']) {
+        return;
+      }
+      final location = tz.getLocation(zone);
+      final day = dayKey(tz.TZDateTime.from(instant, location));
+      for (final op in await local.pending()) {
+        if (op['action'] == 'visit_expedition' &&
+            op['target_id'] == route &&
+            op['timezone'] == zone &&
+            dayKey(
+                  tz.TZDateTime.from(
+                    DateTime.parse(op['occurred_at']),
+                    location,
+                  ),
+                ) ==
+                day) {
+          return;
+        }
+      }
+      await local.enqueue({
+        'kind': 'motivation',
+        'operation_id': const Uuid().v4(),
+        'action': 'visit_expedition',
+        'target_id': route,
+        'base_version': 0,
+        'occurred_at': instant.toIso8601String(),
+        'timezone': zone,
+      }, snapshot);
+    });
+  }
+
   Future<AppData> motivate(String action, {String? targetId, int? value}) =>
       _lock.synchronized(() async {
         final snapshot =
             await local.read(demoMode ? 'demo_snapshot' : 'snapshot') ?? {};
         final motivation = snapshot['motivation'] as Json?;
-        if (motivation?['supported'] != true) {
+        if (!supportsAction(motivation, action)) {
           throw StateError(
             'Экспедиции пока недоступны. Обновите сервер и синхронизируйте приложение.',
           );
@@ -281,7 +327,7 @@ class MargoRepository {
         final versions = motivation!['versions'] as Json;
         final baseVersion = action == 'goal'
             ? versions['goal']
-            : action == 'start_expedition'
+            : action == 'start_expedition' || action == 'choose_personal'
             ? versions['expedition']
             : jsonList(motivation['reviews'])
                   .firstWhere((q) => q['id'] == targetId)['version'];
@@ -316,16 +362,23 @@ class MargoRepository {
     if (token == null) return const AppData();
     try {
       var conflicts = 0;
-      var supportsMotivation = true;
+      var unavailable = false;
+      // Re-negotiate before sending new action types, even when cached
+      // capabilities are present. The server may have rolled back meanwhile.
+      Json? remote = {'supported': true};
+      bool sendable(Json op) =>
+          op['kind'] != 'motivation' ||
+          supportsAction(remote, op['action'] as String);
       do {
         final queue = await local.pending();
         final ordinary = queue
             .where((op) => op['kind'] != 'motivation')
             .take(100)
             .toList();
-        final motivation = supportsMotivation
-            ? queue.where((op) => op['kind'] == 'motivation').take(100).toList()
-            : <Json>[];
+        final motivation = queue
+            .where((op) => op['kind'] == 'motivation' && sendable(op))
+            .take(100)
+            .toList();
         final response = await dio.post(
           '/api/sync/operations',
           data: {
@@ -338,17 +391,24 @@ class MargoRepository {
         );
         final server = Map<String, dynamic>.from(response.data as Map);
         final old = await local.read('snapshot') ?? {};
-        supportsMotivation =
-            (server['motivation'] as Map?)?['supported'] == true;
+        remote = server['motivation'] as Json?;
+        final supportsMotivation = remote?['supported'] == true;
         var next = <String, dynamic>{
           ...server,
           if (!supportsMotivation && old['motivation'] is Map)
-            'motivation': {...old['motivation'] as Json, 'supported': false},
+            'motivation': {
+              ...old['motivation'] as Json,
+              'supported': false,
+              'initial_choice_pending': false,
+            },
           'today': old['today'],
           'catalog_empty': old['catalog_empty'],
         };
         next.remove('results');
         final results = (server['results'] as List).cast<Json>();
+        unavailable |= results.any(
+          (r) => r['reason'] == 'expedition_unavailable',
+        );
         conflicts += results.where((r) => r['status'] == 'conflict').length;
         final accepted = results
             .map((r) => r['operation_id'] as String)
@@ -374,12 +434,13 @@ class MargoRepository {
           next = overlay(next, op);
         }
         await local.accept(accepted, next);
-      } while ((await local.pending()).any(
-        (op) => op['kind'] != 'motivation' || supportsMotivation,
-      ));
+      } while ((await local.pending()).any(sendable));
       var snapshot = await local.read('snapshot') ?? {};
       try {
-        final response = await dio.get('/api/recommendations/today');
+        final response = await dio.get(
+          '/api/recommendations/today',
+          queryParameters: {'choose_route_before_first': true},
+        );
         final recommendation = Map<String, dynamic>.from(response.data as Map);
         final catalog = recommendation.remove('catalog');
         final motivation = recommendation.remove('motivation');
@@ -417,6 +478,11 @@ class MargoRepository {
         if (!exhausted && e.response?.statusCode != 409) {
           rethrow;
         }
+        if (detail is Map &&
+            detail['code'] == 'initial_choice_required' &&
+            supportsAction(remote, 'choose_personal')) {
+          snapshot['motivation']['initial_choice_pending'] = true;
+        }
         snapshot = {
           ...snapshot,
           'today': null,
@@ -429,10 +495,11 @@ class MargoRepository {
         snapshot: snapshot,
         online: true,
         pending: (await local.pending()).length,
-        message:
-            !supportsMotivation &&
-                (await local.pending()).any((op) => op['kind'] == 'motivation')
+        message: (await local.pending()).any((op) => !sendable(op))
             ? 'Обновите сервер для экспедиций и повторений. Ожидающие действия сохранены; чтение доступно.'
+            : unavailable &&
+                  snapshot['motivation']?['initial_choice_pending'] == true
+            ? 'Маршрут временно недоступен. Выберите другой или повторите попытку позже.'
             : conflicts > 0
             ? '$conflicts изменений конфликтовали с другим устройством. Принята серверная версия.'
             : null,
@@ -473,10 +540,19 @@ class MargoRepository {
       await local.write('demo_snapshot', updateDemoWeights(snapshot));
       return cached();
     }
+    final snapshot = await local.read('snapshot') ?? {};
     late Json confirmed;
     try {
       confirmed = Map<String, dynamic>.from(
-        (await dio.patch('/api/preferences', data: profile)).data as Map,
+        (await dio.patch(
+              '/api/preferences',
+              data: {
+                ...profile,
+                if (snapshot['profile']?['onboarded'] != true)
+                  'choose_route_before_first': true,
+              },
+            )).data
+            as Map,
       );
     } on DioException catch (e) {
       if (e.response?.statusCode != 401) rethrow;
@@ -485,7 +561,6 @@ class MargoRepository {
         message: 'Сессия истекла или отозвана. Войдите снова. Неотправленные действия сохранены для вашего аккаунта.',
       );
     }
-    final snapshot = await local.read('snapshot') ?? {};
     await local.write('snapshot', {...snapshot, 'profile': confirmed});
     return _synchronize();
   });
@@ -514,10 +589,12 @@ class MargoRepository {
     if ((await local.pending()).isNotEmpty) {
       await _synchronize();
       final pending = await local.pending();
-      final motivation = (await local.read('snapshot'))?['motivation'] as Map?;
-      final canArchiveUnsupported =
-          pending.every((op) => op['kind'] == 'motivation') &&
-          motivation?['supported'] != true;
+      final motivation = (await local.read('snapshot'))?['motivation'] as Json?;
+      final canArchiveUnsupported = pending.every(
+        (op) =>
+            op['kind'] == 'motivation' &&
+            !supportsAction(motivation, op['action']),
+      );
       if (pending.isNotEmpty && !canArchiveUnsupported) {
         throw StateError('Сначала синхронизируйте ожидающие действия.');
       }

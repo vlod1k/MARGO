@@ -7,8 +7,9 @@ import json
 from fastapi import HTTPException
 from sqlalchemy import select
 
-from .models import Article, DailyContinuation, DailyRecommendation, ExpeditionProgress, Interaction, MotivationState, ReadingEvent, ReviewState, SyncOperation
-from .expedition_catalog import EXPEDITIONS, QUESTIONS
+from .models import (Article, DailyContinuation, DailyRecommendation, ExpeditionProgress,
+                     ExpeditionVisit, Interaction, MotivationState, ReadingEvent, ReviewState, SyncOperation)
+from .expedition_catalog import EXPEDITIONS, QUESTIONS, READINGS
 
 
 def utc_now():
@@ -86,7 +87,9 @@ def route_json(route, articles, read_ids, progress=None, known_ids=()):
     steps = []
     for catalog_id in route['articles']:
         article = articles.get(catalog_id)
-        steps.append({'article_id': article.id if article else None,
+        reading = READINGS.get(catalog_id, {}) if route.get('language', 'ru') == 'ru' else {}
+        steps.append({'hook': reading.get('hook'), 'transition': reading.get('transition'),
+                      'article_id': article.id if article else None,
                       'title': article.title if article else 'Материал временно недоступен',
                       'read': article is not None and article.id in read_ids,
                       'known': article is not None and article.id in known_ids,
@@ -144,7 +147,7 @@ def motivation_snapshot(db, user, instant=None):
         article = articles.get(question['catalog_id'])
         if not question['approved'] or article is None:
             continue
-        public = {**{key: question[key] for key in ('id', 'prompt', 'choices', 'correct_index', 'explanation')},
+        public = {**{key: question[key] for key in ('id', 'prompt', 'choices', 'correct_index', 'explanation', 'reading_version')},
                   'article_id': article.id, 'article_title': article.title, 'source': article.url}
         questions.append(public)
         if article.id not in read_ids:
@@ -161,6 +164,8 @@ def motivation_snapshot(db, user, instant=None):
                         'version': state.version if state else 0})
     reviews.sort(key=lambda question: question['due_at'])
     return {'supported': True, 'weekly_goal': settings.weekly_goal if settings else 3,
+            'capabilities': ['initial_route_choice', 'expedition_visits'],
+            'initial_choice_pending': bool(settings and settings.initial_choice_pending),
             'week_start': week_start.isoformat(),
             'weekly_days': len({event.local_date for event in events
                                 if week_start.isoformat() <= event.local_date < week_end.isoformat()}),
@@ -225,13 +230,34 @@ def apply_motivation_operation(db, user, op):
         db.add(state)
         db.flush()
     status = 'applied'
-    if op.action in ('goal', 'start_expedition'):
+    if op.action == 'visit_expedition':
+        # A queued visit can arrive after switching routes or changing zones.
+        if db.get(ExpeditionProgress, (user.id, op.target_id)) is None:
+            return finish('conflict', 'expedition_unavailable')
+        instant = op.occurred_at.astimezone(timezone.utc)
+        day = instant.astimezone(ZoneInfo(op.timezone)).date().isoformat()
+        visit = db.get(ExpeditionVisit, (user.id, op.target_id, day))
+        if visit is None:
+            db.add(ExpeditionVisit(user_id=user.id, expedition_id=op.target_id,
+                                   local_date=day, timezone=op.timezone,
+                                   occurred_at=instant.isoformat(), operation_id=str(op.operation_id)))
+        elif instant < datetime.fromisoformat(visit.occurred_at):
+            # Keep the first view of the day regardless of delivery order.
+            visit.occurred_at = instant.isoformat()
+            visit.operation_id = str(op.operation_id)
+            visit.timezone = op.timezone
+    elif op.action in ('goal', 'start_expedition', 'choose_personal'):
         field = 'goal_version' if op.action == 'goal' else 'expedition_version'
         if op.base_version != getattr(state, field):
             status = 'conflict'
         elif op.action == 'goal':
             state.weekly_goal = op.value
             state.goal_version += 1
+        elif op.action == 'choose_personal':
+            if not state.initial_choice_pending:
+                return finish('conflict')
+            state.initial_choice_pending = False
+            state.expedition_version += 1
         else:
             route = next((route for route in EXPEDITIONS if route['id'] == op.target_id), None)
             if route is None:
@@ -240,6 +266,7 @@ def apply_motivation_operation(db, user, op):
             if route.get('language', 'ru') != user.language or not all(articles.get(id) and articles[id].available for id in route['articles']):
                 return finish('conflict', 'expedition_unavailable')
             state.active_expedition_id = route['id']
+            state.initial_choice_pending = False
             state.expedition_version += 1
             if db.get(ExpeditionProgress, (user.id, route['id'])) is None:
                 db.add(ExpeditionProgress(user_id=user.id, expedition_id=route['id'],
@@ -248,6 +275,8 @@ def apply_motivation_operation(db, user, op):
             update_completions(db, user)
     else:
         question = QUESTIONS.get(op.target_id)
+        if question is None and op.target_id + '-v2' in QUESTIONS:
+            return finish('conflict', 'question_unavailable')
         if question is None:
             raise HTTPException(422, 'Проверенный вопрос не найден')
         if op.action == 'answer' and not 0 <= op.value < len(question['choices']):

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'models.dart';
+import 'demo_readings.dart';
 import 'motivation.dart';
 
 // Original short descriptions bundled with the app, with optional Commons covers.
@@ -10,6 +11,7 @@ final List<Json> demoArticles =
     [
       {
         'id': 'antikythera',
+        'reading': demoReadings['antikythera'],
         'title': 'Антикитерский механизм',
         'summary': 'Бронзовые шестерёнки, которые предсказывали движение небесных тел за две тысячи лет до появления компьютеров.',
         'topics': {'history': 1.0, 'technology': 0.9, 'space': 0.7},
@@ -45,6 +47,7 @@ final List<Json> demoArticles =
       },
       {
         'id': 'mycelium',
+        'reading': demoReadings['mycelium'],
         'title': 'Мицелий',
         'summary':
             'Невидимая грибная сеть под нашими ногами и её роль в жизни леса.',

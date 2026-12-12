@@ -1,8 +1,11 @@
 """Small editorial routes through existing cards. Questions await human review.
 
 Publication is explicit: a reviewer must verify the source and explanation and
-set approved=True. Merely deploying this code never publishes draft questions.
+add the reviewed version to APPROVED_IDS.
 """
+
+import json
+from pathlib import Path
 
 EXPEDITIONS = (
     {'id': 'digital-world', 'title': 'От механизма к цифровому миру',
@@ -19,51 +22,19 @@ EXPEDITIONS = (
      'articles': ['rosetta', 'silkroad', 'curated-gutenberg', 'voyager']},
 )
 
-# Each answer is stated in the existing original MARGO card, not inferred from
-# whether the user visited Wikipedia. None is claimed to have editorial approval.
-_DRAFTS = [
-    ('antikythera', 'Что предсказывал Антикитерский механизм?',
-     ['Движение небесных тел', 'Извержения вулканов', 'Изменения уровня моря'],
-     'Бронзовые шестерёнки механизма помогали предсказывать движение небесных тел.'),
-    ('curated-steamengine', 'Какое преобразование лежит в основе паровой машины?',
-     ['Тепло в механическое движение', 'Свет в химическую энергию', 'Звук в электрический ток'],
-     'Паровая машина превращает тепло в механическое движение.'),
-    ('turing', 'Что помогает исследовать машина Тьюринга?',
-     ['Границы вычислимого', 'Возраст горных пород', 'Движение океанских течений'],
-     'Машина Тьюринга — мысленный эксперимент для определения границ вычислимого.'),
-    ('curated-transistor', 'Какой прибор стал основой современной электроники?',
-     ['Полупроводниковый транзистор', 'Паровая турбина', 'Механический маятник'],
-     'Транзистор — небольшой полупроводниковый прибор в основе современной электроники.'),
-    ('curated-gps', 'Что позволяет GPS определять положение на Земле?',
-     ['Сигналы спутников и точные часы', 'Только магнитный компас', 'Форма облаков'],
-     'GPS использует спутниковые сигналы и точные часы для определения положения.'),
-    ('mycelium', 'Что такое мицелий?', ['Грибная сеть', 'Слой горной породы', 'Тип облаков'],
-     'Мицелий — грибная сеть, играющая роль в жизни леса.'),
-    ('curated-symbiosis', 'Что изучают, говоря о симбиозе?',
-     ['Тесные связи разных организмов', 'Движение планет', 'Состав минералов'],
-     'Симбиоз связан с совместной жизнью и тесными связями разных организмов.'),
-    ('curated-photosynthesis', 'Что организмы используют при фотосинтезе?',
-     ['Свет', 'Радиосигналы', 'Механическое трение'],
-     'При фотосинтезе свет используется для создания органических веществ.'),
-    ('curated-watercycle', 'Что описывает круговорот воды?',
-     ['Путешествие воды между океаном, атмосферой и сушей', 'Вращение Земли', 'Движение звёзд'],
-     'Вода перемещается между океаном, атмосферой, ледниками и сушей.'),
-    ('rosetta', 'Что помогло прочитать древнеегипетскую письменность?',
-     ['Одна надпись на двух языках в трёх системах письма', 'Карта звёздного неба', 'Список торговых цен'],
-     'Надпись выполнена на древнеегипетском и греческом языках. Египетский текст записан иероглифами и демотическим письмом; греческий — греческим письмом.'),
-    ('silkroad', 'Что путешествовало по Великому шёлковому пути помимо товаров?',
-     ['Идеи и изобретения', 'Спутниковые сигналы', 'Только военные приказы'],
-     'Торговые маршруты связывали цивилизации и переносили идеи и изобретения.'),
-    ('curated-gutenberg', 'Что изменил печатный станок Гутенберга?',
-     ['Распространение книг и идей', 'Скорость вращения Земли', 'Движение небесных тел'],
-     'Печатный станок изменил распространение книг, знаний и идей в Европе.'),
-    ('voyager', 'Что содержит золотая пластинка «Вояджера»?',
-     ['Музыку, голоса и изображения Земли', 'Только координаты планет', 'Только таблицу элементов'],
-     'На пластинке записаны музыка, голоса и изображения Земли как послание возможным внеземным цивилизациям.'),
-]
-QUESTIONS = {
-    'recall-' + article: {'id': 'recall-' + article, 'catalog_id': article,
-                         'prompt': prompt, 'choices': choices, 'correct_index': 0,
-                         'explanation': explanation, 'approved': False}
-    for article, prompt, choices, explanation in _DRAFTS
-}
+READINGS = json.loads(Path(__file__).with_name('readings.json').read_text('utf8'))
+
+# Explicit approval applies only to the reviewed question version.
+APPROVED_IDS = frozenset()
+QUESTIONS = {}
+for catalog_id, reading in READINGS.items():
+    question = reading.pop('question', None)
+    if question:
+        key = f'recall-{catalog_id}-v2'
+        QUESTIONS[key] = dict(question, id=key, catalog_id=catalog_id,
+                              reading_version=reading['version'], approved=key in APPROVED_IDS)
+
+
+def reading_for(article):
+    if article.language == 'ru':
+        return READINGS.get((article.attribution or {}).get('catalog_id') or article.id)

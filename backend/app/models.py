@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from uuid import uuid4
-from sqlalchemy import String, Text, ForeignKey, UniqueConstraint, Index, JSON
+from sqlalchemy import String, Text, ForeignKey, UniqueConstraint, Index, JSON, false
 from sqlalchemy.orm import Mapped, mapped_column
 from .database import Base
 
@@ -145,6 +145,7 @@ class DailyContinuation(Base):
 
 class MotivationState(Base):
     __tablename__ = 'motivation_states'
+    initial_choice_pending: Mapped[bool] = mapped_column(default=False, server_default=false())
     user_id: Mapped[str] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
     weekly_goal: Mapped[int] = mapped_column(default=3, server_default='3')
     active_expedition_id: Mapped[str | None] = mapped_column(String(60))
@@ -154,10 +155,22 @@ class MotivationState(Base):
 
 class ExpeditionProgress(Base):
     __tablename__ = 'expedition_progress'
+    # Older servers inserting during a rollback do not collect visits.
+    tracked: Mapped[bool] = mapped_column(default=True, server_default=false())
     user_id: Mapped[str] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
     expedition_id: Mapped[str] = mapped_column(String(60), primary_key=True)
     started_at: Mapped[str] = mapped_column(String(40))
     completed_at: Mapped[str | None] = mapped_column(String(40))
+
+
+class ExpeditionVisit(Base):
+    __tablename__ = 'expedition_visits'
+    user_id: Mapped[str] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    expedition_id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    local_date: Mapped[str] = mapped_column(String(10), primary_key=True)
+    occurred_at: Mapped[str] = mapped_column(String(40))
+    timezone: Mapped[str] = mapped_column(String(80))
+    operation_id: Mapped[str] = mapped_column(String(36))
 
 
 class ReviewState(Base):

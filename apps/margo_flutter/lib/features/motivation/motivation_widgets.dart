@@ -85,6 +85,12 @@ class MotivationToday extends ConsumerWidget {
               step['known'] != true,
         )
         .firstOrNull;
+    final currentIndex = steps.indexWhere((step) => step['article_id'] == id);
+    final teaser = upcoming == null
+        ? null
+        : currentIndex >= 0 && steps.indexOf(upcoming) == currentIndex + 1
+        ? upcoming['transition'] ?? upcoming['hook']
+        : upcoming['hook'];
     final reviews = jsonList(state['reviews']);
     final question =
         reviews.where((question) => question['due'] == true).firstOrNull ??
@@ -154,6 +160,10 @@ class MotivationToday extends ConsumerWidget {
             upcoming['title'] as String,
             style: theme.textTheme.headlineMedium?.copyWith(height: 1.1),
           ),
+          if (teaser is String) ...[
+            const SizedBox(height: 8),
+            Text(teaser, style: theme.textTheme.bodyLarge),
+          ],
           const SizedBox(height: 9),
           Text(
             data.isDemo

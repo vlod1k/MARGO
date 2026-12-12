@@ -86,6 +86,12 @@ class SessionController extends AsyncNotifier<AppData> {
     if (ref.mounted && ticket == _epoch) unawaited(refresh());
   }
 
+  Future<void> visitExpedition(AppData displayed) async {
+    final ticket = _epoch;
+    await repository.visitExpedition(displayed);
+    if (ref.mounted && ticket == _epoch) await refresh();
+  }
+
   Future<void> preferences(Json profile) async {
     final ticket = ++_epoch;
     _publish(await repository.preferences(profile), ticket);

@@ -17,7 +17,7 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["app*", "classification*", "recommendation*", "ingestion*", "workers*"]
 [tool.setuptools.package-data]
-app = ["bundled_article_images.json"]
+app = ["bundled_article_images.json", "readings.json"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]

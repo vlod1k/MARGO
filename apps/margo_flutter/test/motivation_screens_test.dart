@@ -156,6 +156,24 @@ Future<void> pumpDemo(
 
 void main() {
   setUpAll(tz.initializeTimeZones);
+  testWidgets('a cached issue needs an explicit read mark', (tester) async {
+    await pumpDemo(tester, width: 320);
+    await tester.ensureVisible(find.text('Читать выпуск'));
+    await tester.tap(find.text('Читать выпуск'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('двадцатью зубьями'), findsOneWidget);
+    await tester.tap(find.byTooltip('Закрыть статью'));
+    await tester.pumpAndSettle();
+    expect(find.text('Читать выпуск'), findsOneWidget);
+    await tester.tap(find.text('Читать выпуск'));
+    await tester.pumpAndSettle();
+    final done = find.text('Отметить прочитанным');
+    await tester.ensureVisible(done);
+    await tester.pumpAndSettle();
+    await tester.tap(done);
+    await tester.pumpAndSettle();
+    expect(find.text('Перечитать выпуск'), findsOneWidget);
+  });
   testWidgets(
     'a blocked route explains the content problem and offers switching',
     (tester) async {

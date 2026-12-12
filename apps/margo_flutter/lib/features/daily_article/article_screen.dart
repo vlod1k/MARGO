@@ -11,6 +11,7 @@ import '../../data/models.dart';
 import '../../sync/controller.dart';
 import '../../data/motivation.dart';
 import '../motivation/motivation_widgets.dart';
+import '../motivation/first_issue.dart';
 
 bool _isSaturn(Json? article) => (article?['title'] as String? ?? '')
     .toLowerCase()
@@ -38,6 +39,7 @@ String? _commonsThumbnail(Json? article) {
 }
 
 Future<void> openArticleReader(BuildContext context, Json article) {
+  final reading = article['reading'] as Json?;
   return showDialog<void>(
     context: context,
     barrierColor: const Color(0xb5101b20),
@@ -56,7 +58,11 @@ Future<void> openArticleReader(BuildContext context, Json article) {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('${article['minutes']} мин чтения · Википедия'),
+                    child: Text(
+                      reading == null
+                          ? '${article['minutes']} мин чтения · Википедия'
+                          : '${reading['minutes']} мин чтения · MARGO',
+                    ),
                   ),
                   IconButton(
                     tooltip: 'Закрыть статью',
@@ -71,7 +77,9 @@ Future<void> openArticleReader(BuildContext context, Json article) {
               child: SelectionArea(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(20),
-                  child: ArticleView(article: article),
+                  child: reading == null
+                      ? ArticleView(article: article)
+                      : _Reading(article, reading),
                 ),
               ),
             ),
@@ -82,6 +90,74 @@ Future<void> openArticleReader(BuildContext context, Json article) {
   );
 }
 
+class _Reading extends ConsumerWidget {
+  const _Reading(this.article, this.reading);
+  final Json article, reading;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final id = article['id'] as String;
+    final read =
+        ref.watch(sessionProvider).requireValue.interaction(id)['read_at'] !=
+        null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          article['title'] as String,
+          style: theme.textTheme.headlineLarge?.copyWith(
+            fontSize: 36,
+            height: 1.07,
+          ),
+        ),
+        for (final paragraph in reading['paragraphs'] as List) ...[
+          const SizedBox(height: 18),
+          Text(
+            paragraph as String,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              height: 1.6,
+              fontSize: 17,
+            ),
+          ),
+        ],
+        const Divider(height: 36),
+        Text(
+          reading['takeaway'] as String,
+          style: theme.textTheme.titleLarge?.copyWith(
+            height: 1.35,
+            color: theme.colorScheme.tertiary,
+          ),
+        ),
+        const SizedBox(height: 20),
+        if (!read)
+          FilledButton(
+            onPressed: () async {
+              await runUi(context, () async {
+                await ref.read(sessionProvider.notifier).act(id, 'read', true);
+                if (context.mounted) Navigator.pop(context);
+              });
+            },
+            child: const Text('Отметить прочитанным'),
+          )
+        else
+          const Text('Выпуск прочитан'),
+        const Divider(height: 36),
+        Text('Источники', style: theme.textTheme.labelLarge),
+        for (final source in jsonList(reading['sources']))
+          _SourceLink(
+            label: source['label'] as String,
+            url: source['url'] as String,
+          ),
+        _SourceLink(
+          label: 'Подробнее в Википедии',
+          url: article['url'] as String,
+        ),
+      ],
+    );
+  }
+}
+
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key, this.tools});
 
@@ -89,6 +165,9 @@ class TodayScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(sessionProvider).asData!.value;
+    if (data.motivation?['initial_choice_pending'] == true) {
+      return const FirstIssueChoice();
+    }
     final today = data.today;
     if (today == null) {
       final empty = data.snapshot['catalog_empty'] as Map?;
@@ -293,7 +372,10 @@ class ArticleView extends ConsumerWidget {
         : date == null || parsedDate.year != DateTime.now().year
         ? DateFormat.yMMMMd(locale).format(parsedDate)
         : DateFormat.MMMMd(locale).format(parsedDate);
-    final readingTime = '${article['minutes']} мин чтения';
+    final reading = article['reading'] as Json?;
+    final readingTime = reading == null
+        ? '${article['minutes']} мин · Википедия'
+        : '${reading['minutes']} мин чтения · MARGO';
     final topics = (article['topics'] as Map).keys.map(
       (topic) => topicNames[topic] ?? topic,
     );
@@ -332,20 +414,25 @@ class ArticleView extends ConsumerWidget {
             visualDensity: VisualDensity.standard,
             tapTargetSize: MaterialTapTargetSize.padded,
           ),
-          onPressed: () => _openExternal(context, articleUrl),
+          onPressed: () => reading == null
+              ? _openExternal(context, articleUrl)
+              : openArticleReader(context, article),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(
                 child: Text(
-                  expeditionLabel != null
-                      ? (read ? 'Перечитать открытие' : 'Продолжить экспедицию')
+                  reading != null
+                      ? (read ? 'Перечитать выпуск' : 'Читать выпуск')
                       : 'Читать в Википедии',
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.open_in_new, size: 16),
+              Icon(
+                reading == null ? Icons.open_in_new : Icons.arrow_forward,
+                size: 16,
+              ),
             ],
           ),
         );
@@ -404,7 +491,7 @@ class ArticleView extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              article['summary'] as String,
+              (reading?['hook'] ?? article['summary']) as String,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: colors.onSurfaceVariant,
                 fontSize: 17,
@@ -578,13 +665,18 @@ class ArticleView extends ConsumerWidget {
             ],
             const Divider(height: 28),
             Text(
-              (attribution?['notice'] as String? ?? 'Источник — Википедия.')
+              (reading != null
+                      ? 'Авторский выпуск MARGO. Источники указаны в конце текста.'
+                      : attribution?['notice'] as String? ??
+                            'Источник — Википедия.')
                   .replaceAll('THOTH', 'MARGO'),
               style: muted,
             ),
             Wrap(
               spacing: 14,
               children: [
+                if (reading != null)
+                  _SourceLink(label: 'Подробнее в Википедии', url: articleUrl),
                 if (source != null && source != articleUrl)
                   _SourceLink(label: 'Источник', url: source),
                 if (attribution?['history'] case final String history)

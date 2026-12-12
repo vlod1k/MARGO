@@ -132,6 +132,11 @@ GRANT SELECT (id, user_id, article_id, recommendation_date, score, mode, explana
 ON daily_recommendations TO margo_admin;
 GRANT SELECT (user_id, article_id, feedback, saved, read_at, version)
 ON interactions TO margo_admin;
+-- После миграции 0006 для отчёта /api/expedition-funnel
+GRANT SELECT (attribution) ON articles TO margo_admin;
+GRANT SELECT (user_id, expedition_id, started_at, tracked) ON expedition_progress TO margo_admin;
+GRANT SELECT (user_id, article_id, read_at, local_date) ON reading_events TO margo_admin;
+GRANT SELECT (user_id, expedition_id, occurred_at, local_date) ON expedition_visits TO margo_admin;
 \q
 ```
 

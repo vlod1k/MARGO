@@ -3,9 +3,10 @@ import json
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from fastapi import HTTPException
-from sqlalchemy import select
-from .models import Article, DailyRecommendation, Interaction, SyncOperation, User
+from sqlalchemy import select, update
+from .models import Article, DailyRecommendation, Interaction, MotivationState, SyncOperation, User
 from .catalog import TOPICS
+from .expedition_catalog import reading_for
 from recommendation import engine
 from .inventory import inventory, unseen_articles
 from .motivation import continuation_for, expedition_recommendation, motivation_snapshot, record_reading, remove_reading, update_completions
@@ -17,6 +18,8 @@ def article_json(article):
     if isinstance(attribution.get('notice'), str):
         attribution['notice'] = attribution['notice'].replace('THOTH', 'MARGO')
     data['attribution'] = attribution
+    if reading := reading_for(article):
+        data['reading'] = reading
     return data
 
 def interaction_json(item):
@@ -27,11 +30,24 @@ def profile_json(db,user):
     articles={a.id:a for a in db.scalars(select(Article)).all()}
     return {'id':user.id,'email':user.email,'name':user.name,'interests':user.interests,'weights':engine.interest_weights(user.interests,interactions,articles,TOPICS),'language':user.language,'timezone':user.timezone,'reminder':user.reminder,'notifications':user.notifications,'onboarded':user.onboarded,'version':user.preferences_version}
 
-def get_today(db,user,instant=None):
+def lock_reader(db, user_id):
+    # SQLite ignores FOR UPDATE. Acquire its write lock before reading choice state.
+    if db.get_bind().dialect.name == 'sqlite':
+        db.execute(update(User).where(User.id == user_id).values(onboarded=User.onboarded))
+    return db.scalar(select(User).where(User.id == user_id).with_for_update()
+                     .execution_options(populate_existing=True))
+
+
+def get_today(db,user,instant=None,*,legacy_client=False):
+    user = lock_reader(db, user.id)
     if not user.onboarded: raise HTTPException(409,'Сначала сохраните интересы и настройки профиля')
     local_date=(instant or datetime.now(timezone.utc)).astimezone(ZoneInfo(user.timezone)).date().isoformat()
-    # Serializes assignment and feedback against this user's row in PostgreSQL.
-    db.execute(select(User).where(User.id==user.id).with_for_update()).scalar_one()
+    state = db.get(MotivationState, user.id, populate_existing=True)
+    if state and state.initial_choice_pending:
+        if not legacy_client:
+            raise HTTPException(409, {'code': 'initial_choice_required'})
+        state.initial_choice_pending = False
+        state.expedition_version += 1
     existing=db.scalar(select(DailyRecommendation).where(DailyRecommendation.user_id==user.id,DailyRecommendation.recommendation_date==local_date))
     if existing: return existing
     continuation = continuation_for(db,user,local_date)

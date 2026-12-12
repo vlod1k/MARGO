@@ -75,7 +75,7 @@ def test_invalid_goal_or_route_cannot_be_silently_acknowledged(client):
 
 def test_published_recall_is_optional_and_does_not_count_as_reading(client, monkeypatch):
     from app.expedition_catalog import QUESTIONS
-    question = QUESTIONS['recall-antikythera']
+    question = QUESTIONS['recall-antikythera-v2']
     monkeypatch.setitem(QUESTIONS, question['id'], {**question, 'approved': True})
     headers = account(client)
     premature, _ = motivate(client, headers, 'answer', target=question['id'], value=1)
@@ -89,7 +89,7 @@ def test_published_recall_is_optional_and_does_not_count_as_reading(client, monk
     assert state['weekly_days'] == 1
     assert len(state['reading_events']) == 1
     assert state['reviews'][0]['answer'] == 1
-    assert state['reviews'][0]['correct_index'] == 0
+    assert state['reviews'][0]['correct_index'] == 1
     assert state['reviews'][0]['explanation']
     assert state['reviews'][0]['repetitions'] == 1
     replay = client.post('/api/sync/operations', headers=headers,
@@ -102,11 +102,13 @@ def test_published_recall_is_optional_and_does_not_count_as_reading(client, monk
     assert invalid.status_code == 422
 
 
-def test_draft_questions_are_not_published_or_accepted(client):
+def test_draft_questions_are_not_published_or_accepted(client, monkeypatch):
+    from app.expedition_catalog import QUESTIONS
+    monkeypatch.setitem(QUESTIONS['recall-antikythera-v2'], 'approved', False)
     headers = account(client)
     state = read(client, headers)['motivation']
     assert state['reviews'] == []
-    response, _ = motivate(client, headers, 'answer', target='recall-antikythera', value=0)
+    response, _ = motivate(client, headers, 'answer', target='recall-antikythera-v2', value=0)
     assert response.status_code == 200
     assert response.json()['results'][0]['status'] == 'conflict'
 
@@ -205,7 +207,7 @@ def test_language_change_preserves_collection_and_allows_ordinary_english_issue(
 
 def test_obsolete_answer_is_acknowledged_as_conflict_without_blocking_read_corrections(client, monkeypatch):
     from app.expedition_catalog import QUESTIONS
-    question = QUESTIONS['recall-antikythera']
+    question = QUESTIONS['recall-antikythera-v2']
     monkeypatch.setitem(QUESTIONS, question['id'], {**question, 'approved': True})
     headers = account(client)
     operations = [
@@ -251,7 +253,7 @@ def test_known_stops_are_skipped_without_fabricating_reading_days(client):
 
 def test_initial_repeat_uses_three_calendar_days_across_daylight_saving(client, monkeypatch):
     from app.expedition_catalog import QUESTIONS
-    question = QUESTIONS['recall-antikythera']
+    question = QUESTIONS['recall-antikythera-v2']
     monkeypatch.setitem(QUESTIONS, question['id'], {**question, 'approved': True})
     headers = account(client)
     response = client.post('/api/sync/operations', headers=headers, json={'operations': [{

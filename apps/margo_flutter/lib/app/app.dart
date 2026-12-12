@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/models.dart';
+import '../data/motivation.dart';
 import '../sync/controller.dart';
 import '../notifications/notification_adapter.dart';
 import '../features/onboarding/auth_screen.dart';
@@ -147,9 +148,50 @@ class AppShell extends ConsumerStatefulWidget {
   ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends ConsumerState<AppShell> {
+class _AppShellState extends ConsumerState<AppShell>
+    with WidgetsBindingObserver {
   final scroll = ScrollController();
   bool firstSync = false;
+  bool _entryPending = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && widget.child is TodayScreen) {
+      setState(() => _entryPending = true);
+    }
+  }
+
+  void _onTodayEntry(AppData data) {
+    if (widget.child is! TodayScreen ||
+        data.profile?['onboarded'] != true ||
+        data.motivation?['initial_choice_pending'] == true ||
+        data.isDemo) {
+      _entryPending = true;
+      return;
+    }
+    if (!_entryPending) return;
+    _entryPending = false;
+    if (data.motivation?['active_expedition'] == null ||
+        !supportsAction(data.motivation, 'visit_expedition')) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          widget.child is! TodayScreen ||
+          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      unawaited(ref.read(sessionProvider.notifier).visitExpedition(data));
+    });
+  }
+
   static const paths = ['/', '/library', '/statistics', '/profile'];
   static const labels = ['Сегодня', 'Библиотека', 'Хроника', 'Профиль'];
   static const icons = [
@@ -160,6 +202,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   ];
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     scroll.dispose();
     super.dispose();
   }
@@ -363,6 +406,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             ),
           ),
           data: (data) {
+            _onTodayEntry(data);
             if (!data.signedIn) return const AuthScreen();
             if (!firstSync) {
               firstSync = true;

@@ -23,6 +23,8 @@ def assign_daily():
                 get_today(db,db.get(User,id));db.commit()
             except HTTPException as exc:
                 db.rollback()
+                if exc.status_code == 409 and exc.detail == {'code': 'initial_choice_required'}:
+                    continue
                 if exc.status_code == 404:
                     logging.warning('Daily assignment skipped: catalog exhausted')
                 else:

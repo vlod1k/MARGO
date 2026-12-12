@@ -20,6 +20,8 @@ from .security import current_user, passwords, issue_session, bearer, digest, ve
 from .schemas import Credentials, Registration, Preferences, SyncRequest, Operation, Vote, SaveRequest, DeviceRequest, PasswordResetRequest, PasswordResetConfirm, PasswordChange
 from . import mailer
 from .services import profile_json, article_json, get_today, recommendation_json, apply_operation, sync_snapshot
+from .services import lock_reader
+from .models import MotivationState, ExpeditionVisit
 from fastapi import Request
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
@@ -193,19 +195,27 @@ def catalog_status(user:User=AUTH,db:DBSession=DB):
 
 @app.patch('/api/preferences')
 def preferences(body:Preferences,user:User=AUTH,db:DBSession=DB):
-    locked=db.execute(select(User).where(User.id==user.id).with_for_update().execution_options(populate_existing=True)).scalar_one()
+    locked=lock_reader(db,user.id)
     if body.version!=locked.preferences_version: raise HTTPException(409,'Профиль изменён на другом устройстве. Синхронизируйте его и повторите изменение.')
+    if body.choose_route_before_first and not locked.onboarded and not locked.preferences_version:
+        history = db.scalar(select(DailyRecommendation.id).where(DailyRecommendation.user_id == user.id).limit(1))
+        if history is None:
+            state = db.get(MotivationState, user.id)
+            if state is None:
+                db.add(MotivationState(user_id=user.id, initial_choice_pending=True))
+            elif not state.expedition_version:
+                state.initial_choice_pending = True
     for field in ['name','interests','language','timezone','reminder','notifications']: setattr(locked,field,getattr(body,field))
     locked.onboarded=True
     locked.preferences_version+=1;db.commit()
     return profile_json(db,locked)
 
 @app.get('/api/recommendations/today')
-def today(user:User=AUTH,db:DBSession=DB):
+def today(user:User=AUTH,db:DBSession=DB,choose_route_before_first:bool=False):
     try:
-        item=get_today(db,user);db.commit()
+        item=get_today(db,user,legacy_client=not choose_route_before_first);db.commit()
     except IntegrityError:
-        db.rollback();item=get_today(db,user);db.commit()
+        db.rollback();item=get_today(db,user,legacy_client=not choose_route_before_first);db.commit()
     motivation = motivation_snapshot(db,user)
     local_date = datetime.now(timezone.utc).astimezone(ZoneInfo(user.timezone)).date().isoformat()
     continuation = continuation_for(db,user,local_date)
@@ -224,7 +234,7 @@ def article(article_id:str,user:User=AUTH,db:DBSession=DB):
     return article_json(item)
 
 def process(db,user,operations,motivation_operations=()):
-    db.execute(select(User).where(User.id==user.id).with_for_update()).scalar_one()
+    lock_reader(db,user.id)
     try:
         result=[apply_operation(db,user,op) for op in operations]
         result.extend(apply_motivation_operation(db,user,op) for op in motivation_operations)
@@ -271,7 +281,11 @@ def remove_device(id:str,user:User=AUTH,db:DBSession=DB):
     db.execute(delete(DeviceToken).where(DeviceToken.id==id,DeviceToken.user_id==user.id));db.commit()
 
 @app.get('/api/account/export')
-def export(user:User=AUTH,db:DBSession=DB): return sync_snapshot(db,user)
+def export(user:User=AUTH,db:DBSession=DB):
+    visits = db.execute(select(ExpeditionVisit.expedition_id, ExpeditionVisit.local_date,
+                               ExpeditionVisit.occurred_at, ExpeditionVisit.timezone, ExpeditionVisit.operation_id)
+                        .where(ExpeditionVisit.user_id == user.id).order_by(ExpeditionVisit.occurred_at))
+    return {**sync_snapshot(db,user), 'expedition_visits': visits.mappings().all()}
 
 @app.delete('/api/account',status_code=204)
 def delete_account(user:User=AUTH,db:DBSession=DB):

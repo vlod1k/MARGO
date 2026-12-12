@@ -7,6 +7,16 @@ String dayKey(DateTime date) =>
 
 List<Json> jsonList(dynamic value) => (value as List? ?? []).cast<Json>();
 
+bool supportsAction(Json? state, String action) {
+  if (state?['supported'] != true) return false;
+  final capabilities = state!['capabilities'] as List? ?? const [];
+  return switch (action) {
+    'visit_expedition' => capabilities.contains('expedition_visits'),
+    'choose_personal' => capabilities.contains('initial_route_choice'),
+    _ => true,
+  };
+}
+
 tz.Location _location(Json snapshot, [String? name]) => tz.getLocation(
   name ?? snapshot['profile']?['timezone'] as String? ?? 'Europe/Moscow',
 );
@@ -159,14 +169,20 @@ void overlayMotivation(Json snapshot, Json operation) {
   // queued; its optimistic display can wait for a supported server snapshot.
   if (state == null || state['supported'] != true) return;
   final action = operation['action'];
+  if (action == 'visit_expedition' ||
+      !supportsAction(state, action as String)) {
+    return;
+  }
   final version = operation['base_version'] as int;
   final versions = state['versions'] as Json;
-  if (action == 'goal' || action == 'start_expedition') {
+  if (action == 'goal' ||
+      action == 'start_expedition' ||
+      action == 'choose_personal') {
     final field = action == 'goal' ? 'goal' : 'expedition';
     if ((versions[field] as int? ?? 0) > version) return;
     if (action == 'goal') {
       state['weekly_goal'] = operation['value'];
-    } else {
+    } else if (action == 'start_expedition') {
       final route = jsonList(state['expeditions'])
           .where((route) => route['id'] == operation['target_id'])
           .firstOrNull;
@@ -174,6 +190,9 @@ void overlayMotivation(Json snapshot, Json operation) {
       route['enrolled'] = true;
       route['started_at'] ??= operation['occurred_at'];
       state['active_expedition'] = route;
+    }
+    if (field == 'expedition' && state['initial_choice_pending'] == true) {
+      state['choice_queued'] = true;
     }
     versions[field] = version + 1;
   } else {
@@ -224,6 +243,7 @@ Json ensureDemoMotivation(Json snapshot, List<Json> articles) {
         {
           'article_id': article['id'],
           'title': article['title'],
+          'hook': article['reading']?['hook'] ?? article['summary'],
           'available': true,
           'read': false,
         },
